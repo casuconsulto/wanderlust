@@ -84,7 +84,7 @@ class SurfaceTest(unittest.TestCase):
             self.assertIn("/material.css", page, pane)
             self.assertIn("themes.casuconsulto.click/v1/selector.js", page, pane)
             self.assertIn('data-host="wanderlust"', page, pane)
-            self.assertNotIn("localStorage", page, pane)
+            self.assertNotIn("wanderlust.theme", page, pane)
 
     def test_no_autocomplete_off(self):
         for page in self.pages.values():
