@@ -40,6 +40,12 @@ def main():
     for name, body in pages.items():
         with open(os.path.join(out, name), "w", encoding="utf-8") as fh:
             fh.write(body)
+    # committed rendered-home snapshot for the embed gate; a repo test pins
+    # its head metadata against a fresh render so it cannot go stale silently
+    preview_dist = os.path.join(ROOT, "preview-dist")
+    os.makedirs(preview_dist, exist_ok=True)
+    with open(os.path.join(preview_dist, "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(pages["index.html"])
     for rel in ("public/style.css", "public/app.js"):
         shutil.copy(os.path.join(ROOT, rel), os.path.join(out, os.path.basename(rel)))
     for name in os.listdir(os.path.join(ROOT, "assets")):

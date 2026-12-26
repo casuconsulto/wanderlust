@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-theme="phosphor" data-palette="green" data-font="mono">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wanderlust — walking telemetry</title>
+<meta name="description" content="a self-hostable walking-telemetry log: health samples and timeline segments joined into legs and journeys.">
+<link rel="canonical" href="https://wanderlust.casuconsulto.click/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="wanderlust — walking telemetry">
+<meta property="og:description" content="a self-hostable walking-telemetry log: health samples and timeline segments joined into legs and journeys.">
+<meta property="og:url" content="https://wanderlust.casuconsulto.click/">
+<meta property="og:image" content="https://wanderlust.casuconsulto.click/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="wanderlust wordmark over a dotted walking route">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="wanderlust — walking telemetry">
+<meta name="twitter:description" content="a self-hostable walking-telemetry log: health samples and timeline segments joined into legs and journeys.">
+<meta name="twitter:image" content="https://wanderlust.casuconsulto.click/assets/og.png">
+<meta name="theme-color" content="#0b0f0c">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script>try{var d=document.documentElement;["theme","palette","font"].forEach(function(k){var v=localStorage.getItem("wanderlust."+k);if(v)d.dataset[k]=v})}catch(e){}</script>
+</head>
+<body>
+
+<header>
+  <div class="wordmark"><span class="route" aria-hidden="true">●─●─◆</span> wanderlust <span class="badge" title="this deployment shows synthetic data only">synthetic data</span></div>
+  <details class="settings">
+    <summary>theme</summary>
+    <div class="settings-body">
+      <label>theme
+        <select id="theme-select" name="theme">
+          <option value="phosphor">phosphor</option>
+          <option value="bbs">bbs</option>
+          <option value="terminal">terminal</option>
+          <option value="hub">hub</option>
+        </select>
+      </label>
+      <label>palette
+        <select id="palette-select" name="palette">
+          <option value="green">green</option>
+          <option value="pink">pink</option>
+          <option value="cyan">cyan</option>
+          <option value="amber">amber</option>
+        </select>
+      </label>
+      <label>font
+        <select id="font-select" name="font">
+          <option value="mono">mono</option>
+          <option value="sans">sans</option>
+          <option value="serif">serif</option>
+        </select>
+      </label>
+    </div>
+  </details>
+</header>
+<nav class="tabs" aria-label="wanderlust sections"><a class="tab tab-on" href="/" aria-current="page">days</a><a class="tab" href="/trips">trips</a><a class="tab" href="/patterns">patterns</a><a class="tab" href="/import">import</a></nav>
+<main>
+<h1>days</h1>
+<div class="table-wrap"><table>
+<thead><tr><th>date</th><th class="num">steps</th><th class="num">distance</th>
+<th class="num">walked legs</th><th class="num">avg speed</th><th class="num">flights</th><th></th></tr></thead>
+<tbody><tr><td class="date">2026-12-25</td><td class="num">5,843</td><td class="num">4.38 km</td><td class="num">3.42 km</td><td class="num">1.26 m/s</td><td class="num">3</td><td></td></tr><tr><td class="date">2026-12-24</td><td class="num">6,990</td><td class="num">4.80 km</td><td class="num">3.39 km</td><td class="num">1.03 m/s</td><td class="num">8</td><td></td></tr><tr><td class="date">2026-12-23</td><td class="num">7,697</td><td class="num">5.49 km</td><td class="num">4.30 km</td><td class="num">1.28 m/s</td><td class="num">6</td><td></td></tr><tr><td class="date">2026-12-22</td><td class="num">7,685</td><td class="num">5.94 km</td><td class="num">3.31 km</td><td class="num">1.10 m/s</td><td class="num">4</td><td></td></tr><tr><td class="date">2026-12-21</td><td class="num">7,520</td><td class="num">5.14 km</td><td class="num">4.59 km</td><td class="num">1.26 m/s</td><td class="num">4</td><td></td></tr><tr><td class="date">2026-12-20</td><td class="num">5,445</td><td class="num">3.72 km</td><td class="num">2.58 km</td><td class="num">1.30 m/s</td><td class="num">5</td><td></td></tr><tr><td class="date">2026-12-19</td><td class="num">7,400</td><td class="num">5.53 km</td><td class="num">4.38 km</td><td class="num">1.23 m/s</td><td class="num">4</td><td></td></tr><tr><td class="date">2026-12-18</td><td class="num">8,007</td><td class="num">5.79 km</td><td class="num">4.44 km</td><td class="num">1.22 m/s</td><td class="num">1</td><td></td></tr><tr><td class="date">2026-12-17</td><td class="num">6,115</td><td class="num">4.27 km</td><td class="num">3.12 km</td><td class="num">1.03 m/s</td><td class="num">9</td><td></td></tr><tr><td class="date">2026-12-16</td><td class="num">8,463</td><td class="num">5.83 km</td><td class="num">3.94 km</td><td class="num">1.07 m/s</td><td class="num">5</td><td></td></tr><tr><td class="date">2026-12-15</td><td class="num">7,137</td><td class="num">4.88 km</td><td class="num">3.55 km</td><td class="num">1.14 m/s</td><td class="num">7</td><td></td></tr><tr><td class="date">2026-12-14</td><td class="num">7,653</td><td class="num">5.41 km</td><td class="num">9.76 km</td><td class="num">1.14 m/s</td><td class="num">9</td><td><span class="conflict" title="1 leg(s) where mode and evidence disagree">◆ 1</span></td></tr><tr><td class="date">2026-12-13</td><td class="num">8,293</td><td class="num">6.19 km</td><td class="num">3.67 km</td><td class="num">1.10 m/s</td><td class="num">9</td><td></td></tr><tr><td class="date">2026-12-12</td><td class="num">10,649</td><td class="num">7.53 km</td><td class="num">6.11 km</td><td class="num">1.18 m/s</td><td class="num">9</td><td></td></tr><tr><td class="date">2026-12-11</td><td class="num">6,764</td><td class="num">5.13 km</td><td class="num">3.64 km</td><td class="num">1.16 m/s</td><td class="num">3</td><td></td></tr><tr><td class="date">2026-12-10</td><td class="num">6,804</td><td class="num">4.66 km</td><td class="num">3.63 km</td><td class="num">1.23 m/s</td><td class="num">0</td><td></td></tr><tr><td class="date">2026-12-09</td><td class="num">5,383</td><td class="num">4.02 km</td><td class="num">3.36 km</td><td class="num">1.24 m/s</td><td class="num">4</td><td></td></tr><tr><td class="date">2026-12-08</td><td class="num">6,862</td><td class="num">4.97 km</td><td class="num">4.46 km</td><td class="num">1.21 m/s</td><td class="num">6</td><td></td></tr><tr><td class="date">2026-12-07</td><td class="num">6,658</td><td class="num">4.63 km</td><td class="num">2.63 km</td><td class="num">1.05 m/s</td><td class="num">6</td><td></td></tr><tr><td class="date">2026-12-06</td><td class="num">5,383</td><td class="num">3.82 km</td><td class="num">2.56 km</td><td class="num">1.29 m/s</td><td class="num">8</td><td></td></tr><tr><td class="date">2026-12-05</td><td class="num">12,428</td><td class="num">9.30 km</td><td class="num">6.46 km</td><td class="num">1.06 m/s</td><td class="num">6</td><td></td></tr></tbody></table></div>
+<p class="note">◆ marks days with a leg where the recorded mode and the health evidence disagree. the disagreement is kept, not resolved.</p>
+</main>
+<footer>
+  <p>walking telemetry, joined from health samples and timeline segments.
+  <a href="/api/export/json">export json</a> ·
+  <a href="/api/export/fhir">export fhir</a> ·
+  <a href="/api/export/healthkit">export healthkit</a> ·
+  <a href="https://github.com/casuconsulto/wanderlust">source</a></p>
+  <p class="stamp">static snapshot of the synthetic demo, built 2026-12-26 10:12 utc · live service renders the same panes from the same store shape</p>
+</footer>
+<script src="/app.js" defer></script>
+</body>
+</html>

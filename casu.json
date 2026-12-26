@@ -1,54 +1,55 @@
 {
-    "canonical_host": "wanderlust.casuconsulto.click",
-    "discord_git_logging": "owed: evaluate at git enrollment",
-    "docgen": "scripts/docgen.py",
-    "docs": "docs/",
-    "embed": {
-        "applies_to": [
-            "wanderlust"
-        ],
-        "entry": "server/app.py",
-        "favicon_asset": "assets/favicon.svg",
-        "identity": {
-            "canonical_url": "https://wanderlust.casuconsulto.click/",
-            "description": "a self-hostable walking-telemetry log: health samples and timeline segments joined into legs and journeys.",
-            "favicon": "/assets/favicon.svg",
-            "image": "https://wanderlust.casuconsulto.click/assets/og.png",
-            "image_alt": "wanderlust wordmark over a dotted walking route",
-            "manifest": "/assets/manifest.webmanifest",
-            "theme_color": "#0b0f0c",
-            "title": "wanderlust \u2014 walking telemetry",
-            "twitter_card": "summary_large_image"
-        },
-        "image_asset": "assets/og.png",
-        "manifest_asset": "assets/manifest.webmanifest",
-        "pwa": true,
-        "web": true
-    },
-    "index": "index.md",
-    "interfaces": [
-        {
-            "kind": "http-api"
-        }
+  "canonical_host": "wanderlust.casuconsulto.click",
+  "discord_git_logging": "owed: evaluate at git enrollment",
+  "docgen": "scripts/docgen.py",
+  "docs": "docs/",
+  "embed": {
+    "applies_to": [
+      "wanderlust"
     ],
-    "mcp": {
-        "endpoint": null,
-        "status": "none"
+    "entry": "server/wanderlust/render.py",
+    "favicon_asset": "assets/favicon.svg",
+    "identity": {
+      "canonical_url": "https://wanderlust.casuconsulto.click/",
+      "description": "a self-hostable walking-telemetry log: health samples and timeline segments joined into legs and journeys.",
+      "favicon": "/assets/favicon.svg",
+      "image": "https://wanderlust.casuconsulto.click/assets/og.png",
+      "image_alt": "wanderlust wordmark over a dotted walking route",
+      "manifest": "/assets/manifest.webmanifest",
+      "theme_color": "#0b0f0c",
+      "title": "wanderlust \u2014 walking telemetry",
+      "twitter_card": "summary_large_image"
     },
-    "name": "wanderlust",
-    "plugin": "casu-plugin.js",
-    "proof": {
-        "deploy_envs": [
-            "preview"
-        ],
-        "route": "driver preview deploy + token observed live + /healthz + browser check desktop/390px"
-    },
-    "signature": [
-        "server/app.py",
-        "wanderlust.service",
-        ".env.example"
+    "image_asset": "assets/og.png",
+    "manifest_asset": "assets/manifest.webmanifest",
+    "pwa": true,
+    "web": true,
+    "rendered_entry": "preview-dist/index.html"
+  },
+  "index": "index.md",
+  "interfaces": [
+    {
+      "kind": "http-api"
+    }
+  ],
+  "mcp": {
+    "endpoint": null,
+    "status": "none"
+  },
+  "name": "wanderlust",
+  "plugin": "casu-plugin.js",
+  "proof": {
+    "deploy_envs": [
+      "preview"
     ],
-    "tests": "tests/",
-    "tier": "preview-only",
-    "type": "service"
+    "route": "driver preview deploy + token observed live + /healthz + browser check desktop/390px"
+  },
+  "signature": [
+    "server/app.py",
+    "wanderlust.service",
+    ".env.example"
+  ],
+  "tests": "tests/",
+  "tier": "preview-only",
+  "type": "service"
 }

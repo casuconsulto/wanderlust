@@ -70,6 +70,14 @@ class SurfaceTest(unittest.TestCase):
         height = int.from_bytes(header[20:24], "big")
         self.assertEqual((width, height), (1200, 630))
 
+    def test_rendered_entry_snapshot_matches_fresh_render(self):
+        path = os.path.join(ROOT, "preview-dist", "index.html")
+        with open(path, encoding="utf-8") as fh:
+            snapshot = fh.read()
+        fresh_head = self.pages["days"].split("</head>")[0]
+        snapshot_head = snapshot.split("</head>")[0]
+        self.assertEqual(snapshot_head, fresh_head)
+
     def test_no_autocomplete_off(self):
         for page in self.pages.values():
             self.assertNotIn('autocomplete="off"', page)
