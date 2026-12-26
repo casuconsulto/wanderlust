@@ -46,7 +46,7 @@ def main():
     os.makedirs(preview_dist, exist_ok=True)
     with open(os.path.join(preview_dist, "index.html"), "w", encoding="utf-8") as fh:
         fh.write(pages["index.html"])
-    for rel in ("public/style.css", "public/app.js"):
+    for rel in ("public/style.css", "public/themes.css", "public/material.css", "public/app.js"):
         shutil.copy(os.path.join(ROOT, rel), os.path.join(out, os.path.basename(rel)))
     for name in os.listdir(os.path.join(ROOT, "assets")):
         if name.endswith((".png", ".svg", ".webmanifest")):

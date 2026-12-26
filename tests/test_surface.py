@@ -78,6 +78,14 @@ class SurfaceTest(unittest.TestCase):
         snapshot_head = snapshot.split("</head>")[0]
         self.assertEqual(snapshot_head, fresh_head)
 
+    def test_shared_theme_selector_wired(self):
+        for pane, page in self.pages.items():
+            self.assertIn("/themes.css", page, pane)
+            self.assertIn("/material.css", page, pane)
+            self.assertIn("themes.casuconsulto.click/v1/selector.js", page, pane)
+            self.assertIn('data-host="wanderlust"', page, pane)
+            self.assertNotIn("localStorage", page, pane)
+
     def test_no_autocomplete_off(self):
         for page in self.pages.values():
             self.assertNotIn('autocomplete="off"', page)

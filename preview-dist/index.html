@@ -22,42 +22,205 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-192.png">
 <link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="stylesheet" href="/themes.css">
+<link rel="stylesheet" href="/material.css">
 <link rel="stylesheet" href="/style.css">
-<script>try{var d=document.documentElement;["theme","palette","font"].forEach(function(k){var v=localStorage.getItem("wanderlust."+k);if(v)d.dataset[k]=v})}catch(e){}</script>
+<script data-host="wanderlust" data-default-theme="phosphor" data-themes="hub,phosphor,terminal,bbs,classic,midnight,paper,studio">/* casu themes — pre-paint boot snippet. paste inline in <head>,
+ * before any stylesheet that cares about the theme. reads the
+ * casu-theme cookie (CONTRACT.md, ozmos343/themes) and sets
+ * data-theme / data-palette / data-font on <html> before first
+ * paint. local and synchronous on purpose: it must never wait on
+ * the network. it never writes the cookie.
+ *
+ * theme-enter (CONTRACT.md "animation slots"): if the resolved
+ * theme has an enter slot, boot adds .theme-enter to <html>
+ * right after data-theme, still pre-paint, so the saved theme
+ * enters on load and the first frame (fill: backwards) is the
+ * painted frame — no flash of un-entered page, then animation.
+ * stillness themes get no class. the casu:theme-enter event and
+ * the removal arming (body animationend, or duration+delay+50ms
+ * timeout) wait for DOMContentLoaded: in <head> there is no body
+ * to listen on and no page script has run yet, but deferred
+ * scripts run before DOMContentLoaded, so listeners exist by
+ * then. the timeout runs from DOMContentLoaded, so the class can
+ * outlive the animation by the parse gap; fill backwards makes
+ * that visually harmless. data-enter-boot marks this enter as
+ * boot's: if the selector plays a newer enter first it deletes
+ * the marker, and boot's removal then leaves the class alone.
+ *
+ * config rides on the script tag itself:
+ *   <script data-host="dashboard" data-default-theme="hub"
+ *           data-themes="hub,playa,terminal"
+ *           data-fonts="gohu,mononoki"> ...this snippet...
+ * (no closing tag in this comment on purpose: a literal one would
+ * terminate the script element the snippet is pasted into.)
+ * data-themes / data-fonts optional (default: whole catalogue).
+ * the boot map below is injected at generation time; regenerate
+ * when definitions change (build-vendored.mjs, or fetch
+ * /boot-snippet.txt from themes.casuconsulto.click and paste).
+ */
+(function () {
+  'use strict';
+  var BOOT = {"hub":{"font":"gohu","palettes":[],"defaultPalette":null,"enter":{"durationMs":700,"delayMs":0}},"phosphor":{"font":"gohu","palettes":["green","amber","white"],"defaultPalette":"green","enter":{"durationMs":1100,"delayMs":0}},"terminal":{"font":"mononoki","palettes":["afterglow","argonaut","atom","ayu-dark","ayu-light","ayu-mirage","batman","catppuccin-frappe","catppuccin-latte","catppuccin-macchiato","catppuccin-mocha","dracula","everforest-dark","everforest-light","gruvbox-dark","gruvbox-light","kanagawa","kanagawa-lotus","monokai","night-owl","nord","one-dark","one-light","oxocarbon","rose-pine","rose-pine-dawn","rose-pine-moon","solarized-dark","solarized-light","tango-dark","tokyo-night","tomorrow-night","tomorrow-night-bright","ubuntu"],"defaultPalette":"solarized-dark","enter":{"durationMs":900,"delayMs":0}},"bbs":{"font":"bigblueterm","palettes":["ansi","teal","magenta","mono","amber","green","white","c64"],"defaultPalette":"ansi","enter":{"durationMs":1100,"delayMs":0}},"classic":{"font":"system","palettes":[],"defaultPalette":null,"enter":{"durationMs":560,"delayMs":0}},"gameboy":{"font":"proggyclean","palettes":[],"defaultPalette":null,"enter":{"durationMs":480,"delayMs":0}},"c64":{"font":"shuretechmono","palettes":[],"defaultPalette":null,"enter":{"durationMs":1000,"delayMs":0}},"vhs":{"font":"hack","palettes":[],"defaultPalette":null,"enter":{"durationMs":700,"delayMs":0}},"paper":{"font":"daddytimemono","palettes":[],"defaultPalette":null,"enter":{"durationMs":900,"delayMs":0}},"midnight":{"font":"lekton","palettes":[],"defaultPalette":null,"enter":null},"synthwave":{"font":"fantasquesansm","palettes":[],"defaultPalette":null,"enter":{"durationMs":900,"delayMs":0}},"studio":{"font":"hack","palettes":[],"defaultPalette":null,"enter":null},"helm":{"font":"3270","palettes":[],"defaultPalette":null,"enter":null},"playa":{"font":"gohu","palettes":[],"defaultPalette":null,"enter":{"durationMs":950,"delayMs":0}},"lsdj":{"font":"heavydata","palettes":[],"defaultPalette":null,"enter":{"durationMs":420,"delayMs":0}},"nanoloop":{"font":"gohu","palettes":[],"defaultPalette":null,"enter":null},"renoise":{"font":"gohu","palettes":[],"defaultPalette":null,"enter":{"durationMs":800,"delayMs":0}},"fasttracker2":{"font":"proggyclean","palettes":[],"defaultPalette":null,"enter":{"durationMs":760,"delayMs":0}},"impulse":{"font":"3270","palettes":[],"defaultPalette":null,"enter":{"durationMs":620,"delayMs":0}},"protracker":{"font":"bigblueterm","palettes":[],"defaultPalette":null,"enter":{"durationMs":640,"delayMs":0}},"milky":{"font":"mononoki","palettes":[],"defaultPalette":null,"enter":null},"famitracker":{"font":"departuremono","palettes":[],"defaultPalette":null,"enter":null},"deflemask":{"font":"hack","palettes":[],"defaultPalette":null,"enter":{"durationMs":700,"delayMs":0}},"sunvox":{"font":"monoid","palettes":[],"defaultPalette":null,"enter":null}};
+  if (!BOOT) return;
+  var script = document.currentScript;
+  var cfg = (script && script.dataset) || {};
+  var offered = cfg.themes
+    ? cfg.themes.split(',').filter(function (id) { return BOOT[id]; })
+    : Object.keys(BOOT);
+  var fonts = cfg.fonts ? cfg.fonts.split(',') : null;
+  var fallback = (cfg.defaultTheme && BOOT[cfg.defaultTheme])
+    ? cfg.defaultTheme : offered[0];
+
+  var cookiePresent = false;
+  function readCookie() {
+    var prefix = 'casu-theme=';
+    var parts = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i].trim();
+      if (part.indexOf(prefix) === 0) {
+        cookiePresent = true;
+        try {
+          var state = JSON.parse(
+            decodeURIComponent(part.slice(prefix.length)));
+          return (state && state.v === 1) ? state : null;
+        } catch (e) {
+          return null;
+        }
+      }
+    }
+    return null;
+  }
+
+  // legacy prefs, applied for paint only when no cookie exists
+  // yet; the component adopts them into the cookie on mount. two
+  // shapes exist in the wild: dashboard localStorage
+  // muse-dash-prefs, and the older site-wide toggle key
+  // casuconsulto-theme ("light" / "dark" — gigglebitch and the
+  // hub-language properties; light maps to paper, dark to hub).
+  // the host's own shape wins: dashboard reads its prefs first,
+  // everyone else reads the toggle key first.
+  function readLegacyDash() {
+    try {
+      var raw = window.localStorage &&
+        window.localStorage.getItem('muse-dash-prefs');
+      if (!raw) return null;
+      var prefs = JSON.parse(raw);
+      if (!prefs || typeof prefs !== 'object') return null;
+      var state = { theme: null, palettes: {}, font: null,
+                    fontLock: false };
+      if (prefs.theme === 'random') {
+        // legacy random has no recorded roll: roll one for paint.
+        // the component adopts this same painted theme on mount,
+        // so paint and adopted state agree (no flash, no switch).
+        state.theme = offered[Math.floor(
+          Math.random() * offered.length)];
+      } else if (typeof prefs.theme === 'string' && BOOT[prefs.theme]) {
+        state.theme = prefs.theme;
+        if (typeof prefs.palette === 'string') {
+          state.palettes[prefs.theme] = prefs.palette;
+        }
+      }
+      if (prefs.fontOverride && typeof prefs.font === 'string') {
+        state.font = prefs.font;
+        state.fontLock = true;
+      }
+      return (state.theme || state.font) ? state : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readLegacyCasu() {
+    try {
+      var raw = window.localStorage &&
+        window.localStorage.getItem('casuconsulto-theme');
+      var theme = raw === 'light' ? 'paper'
+        : raw === 'dark' ? 'hub' : null;
+      if (!theme || offered.indexOf(theme) < 0) return null;
+      return { theme: theme, palettes: {}, font: null,
+               fontLock: false };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function readLegacy() {
+    return cfg.host === 'dashboard'
+      ? (readLegacyDash() || readLegacyCasu())
+      : (readLegacyCasu() || readLegacyDash());
+  }
+
+  var cookieState = readCookie();
+  var state = cookieState ||
+    (cookiePresent ? null : readLegacy()) ||
+    { theme: null, palettes: {}, font: null, fontLock: false };
+
+  var themeId = (state.theme && offered.indexOf(state.theme) >= 0)
+    ? state.theme : fallback;
+  var theme = BOOT[themeId];
+  var root = document.documentElement;
+  if (themeId) root.dataset.theme = themeId;
+
+  if (theme && theme.palettes.length) {
+    var wanted = state.palettes && state.palettes[themeId];
+    root.dataset.palette =
+      (theme.palettes.indexOf(wanted) >= 0)
+        ? wanted : theme.defaultPalette;
+  } else {
+    delete root.dataset.palette;
+  }
+
+  var font = null;
+  if (state.fontLock && state.font &&
+      (!fonts || fonts.indexOf(state.font) >= 0)) {
+    font = state.font;
+  } else if (theme && (!fonts || fonts.indexOf(theme.font) >= 0)) {
+    font = theme.font;
+  }
+  if (font) root.dataset.font = font;
+  else delete root.dataset.font;
+
+  if (theme && theme.enter) {
+    root.classList.add('theme-enter');
+    root.dataset.enterBoot = themeId;
+    var enter = theme.enter;
+    var arm = function () {
+      document.dispatchEvent(new CustomEvent('casu:theme-enter', {
+        detail: { theme: themeId },
+      }));
+      var done = function () {
+        if (root.dataset.enterBoot !== themeId) return;
+        delete root.dataset.enterBoot;
+        root.classList.remove('theme-enter');
+        if (document.body) {
+          document.body.removeEventListener('animationend', onEnd);
+        }
+      };
+      var onEnd = function (e) {
+        if (e.target === document.body) done();
+      };
+      if (document.body) {
+        document.body.addEventListener('animationend', onEnd);
+      }
+      setTimeout(done, enter.durationMs + enter.delayMs + 50);
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', arm);
+    } else {
+      arm();
+    }
+  }
+})();</script>
+<script src="https://themes.casuconsulto.click/v1/selector.js" defer data-casu-selector data-host="wanderlust" data-default-theme="phosphor" data-themes="hub,phosphor,terminal,bbs,classic,midnight,paper,studio"></script>
 </head>
 <body>
 
-<header>
-  <div class="wordmark"><span class="route" aria-hidden="true">●─●─◆</span> wanderlust <span class="badge" title="this deployment shows synthetic data only">synthetic data</span></div>
-  <details class="settings">
-    <summary>theme</summary>
-    <div class="settings-body">
-      <label>theme
-        <select id="theme-select" name="theme">
-          <option value="phosphor">phosphor</option>
-          <option value="bbs">bbs</option>
-          <option value="terminal">terminal</option>
-          <option value="hub">hub</option>
-        </select>
-      </label>
-      <label>palette
-        <select id="palette-select" name="palette">
-          <option value="green">green</option>
-          <option value="pink">pink</option>
-          <option value="cyan">cyan</option>
-          <option value="amber">amber</option>
-        </select>
-      </label>
-      <label>font
-        <select id="font-select" name="font">
-          <option value="mono">mono</option>
-          <option value="sans">sans</option>
-          <option value="serif">serif</option>
-        </select>
-      </label>
-    </div>
-  </details>
+<div class="wrap">
+<header class="top">
+  <h1><span aria-hidden="true">●─●─◆</span> wanderlust</h1> <span class="badge" title="this deployment shows synthetic data only">synthetic data</span>
 </header>
+<p class="tagline">walking telemetry, joined from health samples and timeline segments.</p>
 <nav class="tabs" aria-label="wanderlust sections"><a class="tab tab-on" href="/" aria-current="page">days</a><a class="tab" href="/trips">trips</a><a class="tab" href="/patterns">patterns</a><a class="tab" href="/import">import</a></nav>
 <main>
 <h1>days</h1>
@@ -68,13 +231,13 @@
 <p class="note">◆ marks days with a leg where the recorded mode and the health evidence disagree. the disagreement is kept, not resolved.</p>
 </main>
 <footer>
-  <p>walking telemetry, joined from health samples and timeline segments.
-  <a href="/api/export/json">export json</a> ·
+  <p><a href="/api/export/json">export json</a> ·
   <a href="/api/export/fhir">export fhir</a> ·
   <a href="/api/export/healthkit">export healthkit</a> ·
   <a href="https://github.com/casuconsulto/wanderlust">source</a></p>
-  <p class="stamp">static snapshot of the synthetic demo, built 2026-12-26 10:12 utc · live service renders the same panes from the same store shape</p>
+  <p class="stamp">static snapshot of the synthetic demo, built 2026-12-26 10:17 utc · live service renders the same panes from the same store shape</p>
 </footer>
+</div>
 <script src="/app.js" defer></script>
 </body>
 </html>

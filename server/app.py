@@ -52,6 +52,8 @@ def db():
 
 STATIC_FILES = {
     "/style.css": ("public/style.css", "text/css; charset=utf-8"),
+    "/themes.css": ("public/themes.css", "text/css; charset=utf-8"),
+    "/material.css": ("public/material.css", "text/css; charset=utf-8"),
     "/app.js": ("public/app.js", "text/javascript; charset=utf-8"),
     "/og.png": ("assets/og.png", "image/png"),
     "/assets/og.png": ("assets/og.png", "image/png"),

@@ -8,6 +8,10 @@ color alone.
 
 import html
 
+from .boot import BOOT_SNIPPET
+
+OFFERED_THEMES = "hub,phosphor,terminal,bbs,classic,midnight,paper,studio"
+
 MODE_GLYPHS = {
     "walk": "●", "run": "▲", "cycle": "◐", "bus": "▬", "vehicle": "■",
     "train": "▭", "subway": "▭", "tram": "▭", "flight": "✈",
@@ -74,8 +78,11 @@ def head(pane):
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icon-192.png">
 <link rel="manifest" href="/assets/manifest.webmanifest">
+<link rel="stylesheet" href="/themes.css">
+<link rel="stylesheet" href="/material.css">
 <link rel="stylesheet" href="/style.css">
-<script>try{{var d=document.documentElement;["theme","palette","font"].forEach(function(k){{var v=localStorage.getItem("wanderlust."+k);if(v)d.dataset[k]=v}})}}catch(e){{}}</script>
+<script data-host="wanderlust" data-default-theme="phosphor" data-themes="{OFFERED_THEMES}">{BOOT_SNIPPET}</script>
+<script src="https://themes.casuconsulto.click/v1/selector.js" defer data-casu-selector data-host="wanderlust" data-default-theme="phosphor" data-themes="{OFFERED_THEMES}"></script>
 </head>
 <body>
 """
@@ -92,49 +99,23 @@ def chrome(pane, demo, body, stamp=None):
     badge = '<span class="badge" title="this deployment shows synthetic data only">synthetic data</span>' if demo else ""
     stamp_html = f'<p class="stamp">{esc(stamp)}</p>' if stamp else ""
     return f"""{head(pane)}
-<header>
-  <div class="wordmark"><span class="route" aria-hidden="true">●─●─◆</span> wanderlust {badge}</div>
-  <details class="settings">
-    <summary>theme</summary>
-    <div class="settings-body">
-      <label>theme
-        <select id="theme-select" name="theme">
-          <option value="phosphor">phosphor</option>
-          <option value="bbs">bbs</option>
-          <option value="terminal">terminal</option>
-          <option value="hub">hub</option>
-        </select>
-      </label>
-      <label>palette
-        <select id="palette-select" name="palette">
-          <option value="green">green</option>
-          <option value="pink">pink</option>
-          <option value="cyan">cyan</option>
-          <option value="amber">amber</option>
-        </select>
-      </label>
-      <label>font
-        <select id="font-select" name="font">
-          <option value="mono">mono</option>
-          <option value="sans">sans</option>
-          <option value="serif">serif</option>
-        </select>
-      </label>
-    </div>
-  </details>
+<div class="wrap">
+<header class="top">
+  <h1><span aria-hidden="true">●─●─◆</span> wanderlust</h1> {badge}
 </header>
+<p class="tagline">walking telemetry, joined from health samples and timeline segments.</p>
 <nav class="tabs" aria-label="wanderlust sections">{tab_html}</nav>
 <main>
 {body}
 </main>
 <footer>
-  <p>walking telemetry, joined from health samples and timeline segments.
-  <a href="/api/export/json">export json</a> ·
+  <p><a href="/api/export/json">export json</a> ·
   <a href="/api/export/fhir">export fhir</a> ·
   <a href="/api/export/healthkit">export healthkit</a> ·
   <a href="https://github.com/casuconsulto/wanderlust">source</a></p>
   {stamp_html}
 </footer>
+</div>
 <script src="/app.js" defer></script>
 </body>
 </html>
