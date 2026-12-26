@@ -1,0 +1,25 @@
+{
+    "casu": {
+        "docs": "docs/",
+        "index": "index.md",
+        "plugin": "casu-plugin.js",
+        "tests": "tests/",
+        "tier": "preview-only",
+        "type": "service"
+    },
+    "description": "a self-hostable walking-telemetry log: health samples and timeline segments joined into legs and journeys",
+    "engines": {
+        "python": ">=3.10"
+    },
+    "license": "WTFPL",
+    "name": "wanderlust",
+    "scripts": {
+        "assets": "python3 tools/make-assets.py",
+        "demo": "WANDERLUST_DEMO=1 python3 server/app.py",
+        "docgen": "python3 scripts/docgen.py",
+        "start": "python3 server/app.py",
+        "static": "python3 scripts/build-static.py",
+        "test": "python3 -m unittest discover tests"
+    },
+    "version": "0.1.0"
+}

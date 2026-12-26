@@ -1,0 +1,8 @@
+{
+  "timelineObjects": [
+    {"activitySegment": {"duration": {"startTimestamp": "2026-12-01T07:10:00Z", "endTimestamp": "2026-12-01T07:22:00Z"}, "distance": 900, "activityType": "WALKING"}},
+    {"activitySegment": {"duration": {"startTimestamp": "2026-12-01T07:25:00Z", "endTimestamp": "2026-12-01T07:45:00Z"}, "distance": 8200, "activityType": "IN_BUS"}},
+    {"activitySegment": {"duration": {"startTimestamp": "2026-12-01T07:47:00Z", "endTimestamp": "2026-12-01T07:55:00Z"}, "distance": 560, "activityType": "WALKING"}},
+    {"placeVisit": {"duration": {"startTimestamp": "2026-12-01T07:55:00Z", "endTimestamp": "2026-12-01T12:00:00Z"}, "location": {"name": "library"}}}
+  ]
+}

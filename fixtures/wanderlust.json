@@ -1,0 +1,8 @@
+{
+  "samples": [
+    {"kind": "steps", "start": "2026-12-01T00:00:00Z", "end": "2026-12-02T00:00:00Z", "value": 8432, "unit": "count"}
+  ],
+  "segments": [
+    {"mode": "walk", "start": "2026-12-01T18:00:00Z", "end": "2026-12-01T18:30:00Z", "distance_m": 2100}
+  ]
+}

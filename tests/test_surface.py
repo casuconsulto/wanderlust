@@ -1,0 +1,79 @@
+import json
+import os
+import re
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "server"))
+
+from wanderlust.db import open_db
+from wanderlust.demo import seed_demo
+from wanderlust.queries import days, journeys, patterns
+from wanderlust.render import IDENTITY, render_days, render_import, render_patterns, render_trips
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+BANNED = ["placeholder", "not wired", "not-wired", "proof of concept",
+          "coming soon", "lorem", "mockup", "todo"]
+
+
+class SurfaceTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.db = open_db(":memory:")
+        seed_demo(cls.db)
+        cls.pages = {
+            "days": render_days(days(cls.db), True),
+            "trips": render_trips(journeys(cls.db), True),
+            "patterns": render_patterns(patterns(cls.db), True),
+            "import": render_import(True),
+        }
+
+    def test_embed_identity_on_every_pane(self):
+        for name, page in self.pages.items():
+            with self.subTest(pane=name):
+                self.assertIn('property="og:image"', page)
+                self.assertIn(IDENTITY["image"], page)
+                self.assertIn('name="twitter:card"', page)
+                self.assertIn('rel="manifest"', page)
+                self.assertIn('rel="apple-touch-icon"', page)
+                self.assertIn("<title>wanderlust", page)
+
+    def test_no_process_narration(self):
+        for name, page in self.pages.items():
+            lowered = page.lower()
+            for word in BANNED:
+                self.assertNotIn(word, lowered, f"{word} in {name}")
+
+    def test_synthetic_badge_and_conflict_visible(self):
+        self.assertIn("synthetic data", self.pages["days"])
+        self.assertIn("◆ conflict", self.pages["trips"])
+        self.assertIn("moving est.", self.pages["trips"])
+
+    def test_manifest_matches_rendered_identity(self):
+        with open(os.path.join(ROOT, "casu.json"), encoding="utf-8") as fh:
+            manifest = json.load(fh)
+        identity = manifest["embed"]["identity"]
+        self.assertTrue(manifest["embed"]["web"])
+        self.assertEqual(identity["title"], IDENTITY["title"])
+        self.assertEqual(identity["canonical_url"], IDENTITY["canonical_url"])
+        self.assertEqual(identity["image"], IDENTITY["image"])
+        self.assertEqual(manifest["type"], "service")
+        for sig in manifest["signature"]:
+            self.assertTrue(os.path.exists(os.path.join(ROOT, sig)), sig)
+
+    def test_og_asset_is_1200x630(self):
+        path = os.path.join(ROOT, "assets", "og.png")
+        with open(path, "rb") as fh:
+            header = fh.read(24)
+        self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+        width = int.from_bytes(header[16:20], "big")
+        height = int.from_bytes(header[20:24], "big")
+        self.assertEqual((width, height), (1200, 630))
+
+    def test_no_autocomplete_off(self):
+        for page in self.pages.values():
+            self.assertNotIn('autocomplete="off"', page)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<HealthData locale="en_US">
+ <Record type="HKQuantityTypeIdentifierStepCount" unit="count" startDate="2026-12-01 07:10:00 +0000" endDate="2026-12-01 07:15:00 +0000" value="540"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" unit="count" startDate="2026-12-01 07:15:00 +0000" endDate="2026-12-01 07:20:00 +0000" value="560"/>
+ <Record type="HKQuantityTypeIdentifierStepCount" unit="count" startDate="2026-12-01 07:20:00 +0000" endDate="2026-12-01 07:22:00 +0000" value="210"/>
+ <Record type="HKQuantityTypeIdentifierWalkingSpeed" unit="m/s" startDate="2026-12-01 07:10:00 +0000" endDate="2026-12-01 07:14:00 +0000" value="1.2"/>
+ <Record type="HKQuantityTypeIdentifierWalkingSpeed" unit="m/s" startDate="2026-12-01 07:14:00 +0000" endDate="2026-12-01 07:18:00 +0000" value="1.35"/>
+ <Record type="HKQuantityTypeIdentifierWalkingSpeed" unit="m/s" startDate="2026-12-01 07:18:00 +0000" endDate="2026-12-01 07:22:00 +0000" value="1.1"/>
+</HealthData>

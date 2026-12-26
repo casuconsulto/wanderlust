@@ -1,0 +1,17 @@
+[Unit]
+Description=wanderlust walking telemetry
+After=network.target
+
+[Service]
+WorkingDirectory=/srv/projects/wanderlust/app
+ExecStart=/usr/bin/python3 server/app.py
+Restart=on-failure
+RestartSec=3
+Environment=HOST=127.0.0.1
+Environment=PORT=8148
+Environment=WANDERLUST_DB=/srv/projects/wanderlust/wanderlust.db
+Environment=WANDERLUST_DEMO=1
+Environment=WANDERLUST_TOKEN_FILE=/srv/projects/wanderlust/app/.deploy-token
+
+[Install]
+WantedBy=multi-user.target
