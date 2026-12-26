@@ -108,6 +108,16 @@ class SurfaceTest(unittest.TestCase):
         self.assertNotIn("/api/export/", body)
         self.assertIn('href="trips.html"', body)
 
+    def test_patterns_chart_and_headlines_are_styled_and_spaced(self):
+        page = self.pages["patterns"]
+        self.assertIn('class="bar-label">07:00</span> ', page)
+        self.assertIn('class="bar-track"><span class="bar"', page)
+        self.assertRegex(page, r"<strong>21</strong> <span>days recorded</span>")
+        with open(os.path.join(ROOT, "public", "style.css"), encoding="utf-8") as fh:
+            css = fh.read()
+        for selector in (".headlines", ".bar-row", ".bar-track", ".bar-value"):
+            self.assertIn(selector, css)
+
     def test_no_autocomplete_off(self):
         for page in self.pages.values():
             self.assertNotIn('autocomplete="off"', page)

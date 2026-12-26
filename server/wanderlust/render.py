@@ -205,8 +205,9 @@ def render_trips(journey_rows, demo, stamp=None):
 def render_patterns(p, demo, stamp=None):
     max_walk = max((h["walk_m"] for h in p["by_hour"]), default=0) or 1
     bars = "".join(
-        f'<div class="bar-row"><span class="bar-label">{h["hour"]:02d}</span>'
-        f'<span class="bar" style="width:{round(h["walk_m"] / max_walk * 100)}%"></span>'
+        f'<div class="bar-row"><span class="bar-label">{h["hour"]:02d}:00</span> '
+        f'<span class="bar-track"><span class="bar" '
+        f'style="width:{round(h["walk_m"] / max_walk * 100)}%"></span></span> '
         f'<span class="bar-value">{fmt_m(h["walk_m"])}</span></div>'
         for h in p["by_hour"]
     )
@@ -218,11 +219,11 @@ def render_patterns(p, demo, stamp=None):
     speed = p["walk_speed_mps"]
     body = f"""<h1>patterns</h1>
 <section class="headlines">
-  <div><strong>{p['days_recorded']}</strong><span>days recorded</span></div>
-  <div><strong>{int(p['steps_total']):,}</strong><span>steps</span></div>
-  <div><strong>{fmt_m(p['walk_distance_m'])}</strong><span>walked in legs</span></div>
-  <div><strong>{p['legs_total']}</strong><span>legs</span></div>
-  <div><strong>{p['conflicts']}</strong><span>◆ conflicts kept</span></div>
+  <div><strong>{p['days_recorded']}</strong> <span>days recorded</span></div>
+  <div><strong>{int(p['steps_total']):,}</strong> <span>steps</span></div>
+  <div><strong>{fmt_m(p['walk_distance_m'])}</strong> <span>walked in legs</span></div>
+  <div><strong>{p['legs_total']}</strong> <span>legs</span></div>
+  <div><strong>{p['conflicts']}</strong> <span>◆ conflicts kept</span></div>
 </section>
 <h2>walked distance by hour of leg start</h2>
 <div class="bars">{bars}</div>
