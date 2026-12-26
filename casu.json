@@ -1,6 +1,6 @@
 {
   "canonical_host": "wanderlust.casuconsulto.click",
-  "discord_git_logging": "owed: evaluate at git enrollment",
+  "discord_git_logging": "#git-misc via casu-gitlog misc-repos + #git-projects forum post; webhook active",
   "docgen": "scripts/docgen.py",
   "docs": "docs/",
   "embed": {
