@@ -86,6 +86,28 @@ class SurfaceTest(unittest.TestCase):
             self.assertIn('data-host="wanderlust"', page, pane)
             self.assertNotIn("wanderlust.theme", page, pane)
 
+    def test_fonts_vendored_and_offered(self):
+        for pane, page in self.pages.items():
+            self.assertIn("/fonts.css", page, pane)
+            self.assertIn('data-fonts="gohu,mononoki', page, pane)
+            self.assertIn('property="og:site_name"', page, pane)
+        fonts_dir = os.path.join(ROOT, "public", "fonts")
+        self.assertTrue(os.path.exists(os.path.join(fonts_dir, "gohufont-regular-14px-square.woff2")))
+
+    def test_static_standalone_shape(self):
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "build_static", os.path.join(ROOT, "scripts", "build-static.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        body = mod.standalone(self.pages["days"])
+        self.assertNotIn("themes.casuconsulto.click/v1/selector.js", body)
+        self.assertNotIn('href="/', body)
+        self.assertNotIn('src="/', body)
+        self.assertNotIn("/api/export/", body)
+        self.assertIn('href="trips.html"', body)
+
     def test_no_autocomplete_off(self):
         for page in self.pages.values():
             self.assertNotIn('autocomplete="off"', page)

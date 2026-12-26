@@ -11,6 +11,7 @@ import html
 from .boot import BOOT_SNIPPET
 
 OFFERED_THEMES = "hub,phosphor,terminal,bbs,classic,midnight,paper,studio"
+OFFERED_FONTS = "gohu,mononoki,bigblueterm,lekton,daddytimemono,hack,system"
 
 MODE_GLYPHS = {
     "walk": "●", "run": "▲", "cycle": "◐", "bus": "▬", "vehicle": "■",
@@ -63,6 +64,7 @@ def head(pane):
 <meta name="description" content="{esc(i['description'])}">
 <link rel="canonical" href="{esc(i['canonical_url'])}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="wanderlust">
 <meta property="og:title" content="{esc(i['title'])}">
 <meta property="og:description" content="{esc(i['description'])}">
 <meta property="og:url" content="{esc(i['canonical_url'])}">
@@ -80,9 +82,10 @@ def head(pane):
 <link rel="manifest" href="/assets/manifest.webmanifest">
 <link rel="stylesheet" href="/themes.css">
 <link rel="stylesheet" href="/material.css">
+<link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/style.css">
-<script data-host="wanderlust" data-default-theme="phosphor" data-themes="{OFFERED_THEMES}">{BOOT_SNIPPET}</script>
-<script src="https://themes.casuconsulto.click/v1/selector.js" defer data-casu-selector data-host="wanderlust" data-default-theme="phosphor" data-themes="{OFFERED_THEMES}"></script>
+<script data-host="wanderlust" data-default-theme="phosphor" data-themes="{OFFERED_THEMES}" data-fonts="{OFFERED_FONTS}">{BOOT_SNIPPET}</script>
+<script src="https://themes.casuconsulto.click/v1/selector.js" defer data-casu-selector data-host="wanderlust" data-default-theme="phosphor" data-themes="{OFFERED_THEMES}" data-fonts="{OFFERED_FONTS}"></script>
 </head>
 <body>
 """

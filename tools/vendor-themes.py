@@ -14,6 +14,16 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEMES_DIR = os.environ.get("THEMES_DIR", os.path.expanduser("~/workspace/themes"))
 OFFERED = ["hub", "phosphor", "terminal", "bbs", "classic", "midnight", "paper", "studio"]
+# preferred font slugs of the offered themes (classic = system, no file)
+FONT_FILES = [
+    "gohufont-regular-14px-square.woff2", "gohufont-bold-14px-square.woff2",
+    "mononoki-regular-subset.woff2", "mononoki-bold-subset.woff2",
+    "bigblueterm-regular-subset.woff2",
+    "lekton-regular-subset.woff2", "lekton-bold-subset.woff2",
+    "daddytimemono-regular-subset.woff2",
+    "hack-regular-subset.woff2", "hack-bold-subset.woff2",
+    "symbols-regular.woff2",
+]
 BOOT_URL = "https://themes.casuconsulto.click/v1/boot-snippet.txt"
 
 
@@ -40,7 +50,20 @@ def main():
                  "Regenerate with tools/vendor-themes.py; do not hand-edit.\n"
                  '"""\n\n')
         fh.write("BOOT_SNIPPET = " + repr(body) + "\n")
-    print("vendored themes:", ", ".join(OFFERED))
+    # subset fonts + fonts.css with root-absolute paths
+    fonts_out = os.path.join(ROOT, "public", "fonts")
+    os.makedirs(fonts_out, exist_ok=True)
+    font_source = os.environ.get("FONT_SOURCE", os.path.expanduser("~/workspace/hardchats"))
+    for name in FONT_FILES:
+        with open(os.path.join(font_source, "fonts", name), "rb") as src, \
+                open(os.path.join(fonts_out, name), "wb") as dst:
+            dst.write(src.read())
+    with open(os.path.join(font_source, "fonts.css"), encoding="utf-8") as fh:
+        css = fh.read().replace("./fonts/", "/fonts/")
+    with open(os.path.join(ROOT, "public", "fonts.css"), "w", encoding="utf-8") as fh:
+        fh.write("/* vendored from the hardchats consumer copy of the casu fonts.css; "
+                 "regenerate with tools/vendor-themes.py */\n" + css)
+    print("vendored themes:", ", ".join(OFFERED), "+ fonts:", len(FONT_FILES))
 
 
 if __name__ == "__main__":

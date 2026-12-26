@@ -8,6 +8,7 @@ looked like, honestly stamped.
 """
 
 import os
+import re
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -19,6 +20,20 @@ from wanderlust.db import open_db
 from wanderlust.demo import seed_demo
 from wanderlust.queries import days, journeys, patterns
 from wanderlust.render import render_days, render_import, render_patterns, render_trips
+
+
+def standalone(body):
+    """Make a rendered pane standalone: relative links, no external refs,
+    no api calls. The selector script and export links are live-service
+    features; the fallback keeps the read panes and the stamp."""
+    body = re.sub(r'<script src="https://themes\.casuconsulto\.click[^>]*></script>\n?', "", body)
+    body = body.replace('href="/trips"', 'href="trips.html"')
+    body = body.replace('href="/patterns"', 'href="patterns.html"')
+    body = body.replace('href="/import"', 'href="import.html"')
+    body = body.replace('href="/"', 'href="index.html"')
+    body = re.sub(r'<a href="/api/export/[^"]*">[^<]*</a> ·\n?', "", body)
+    body = body.replace('href="/', 'href="').replace('src="/', 'src="')
+    return body
 
 
 def main():
@@ -39,7 +54,7 @@ def main():
     }
     for name, body in pages.items():
         with open(os.path.join(out, name), "w", encoding="utf-8") as fh:
-            fh.write(body)
+            fh.write(standalone(body))
     # committed rendered-home snapshot for the embed gate; a repo test pins
     # its head metadata against a fresh render so it cannot go stale silently
     preview_dist = os.path.join(ROOT, "preview-dist")
@@ -48,6 +63,15 @@ def main():
         fh.write(pages["index.html"])
     for rel in ("public/style.css", "public/themes.css", "public/material.css", "public/app.js"):
         shutil.copy(os.path.join(ROOT, rel), os.path.join(out, os.path.basename(rel)))
+    with open(os.path.join(ROOT, "public", "fonts.css"), encoding="utf-8") as fh:
+        fonts_css = fh.read().replace('url("/fonts/', 'url("fonts/')
+    with open(os.path.join(out, "fonts.css"), "w", encoding="utf-8") as fh:
+        fh.write(fonts_css)
+    fonts_out = os.path.join(out, "fonts")
+    os.makedirs(fonts_out, exist_ok=True)
+    for name in os.listdir(os.path.join(ROOT, "public", "fonts")):
+        shutil.copy(os.path.join(ROOT, "public", "fonts", name),
+                    os.path.join(fonts_out, name))
     for name in os.listdir(os.path.join(ROOT, "assets")):
         if name.endswith((".png", ".svg", ".webmanifest")):
             shutil.copy(os.path.join(ROOT, "assets", name), os.path.join(out, "assets", name))

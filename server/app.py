@@ -54,6 +54,7 @@ STATIC_FILES = {
     "/style.css": ("public/style.css", "text/css; charset=utf-8"),
     "/themes.css": ("public/themes.css", "text/css; charset=utf-8"),
     "/material.css": ("public/material.css", "text/css; charset=utf-8"),
+    "/fonts.css": ("public/fonts.css", "text/css; charset=utf-8"),
     "/app.js": ("public/app.js", "text/javascript; charset=utf-8"),
     "/og.png": ("assets/og.png", "image/png"),
     "/assets/og.png": ("assets/og.png", "image/png"),
@@ -109,6 +110,13 @@ class Handler(BaseHTTPRequestHandler):
                 with open(TOKEN_FILE, encoding="utf-8") as fh:
                     return self._send(200, fh.read().strip(), "text/plain; charset=utf-8")
             return self._json(404, {"ok": False, "error": "no deploy token"})
+        if path.startswith("/fonts/") and path.endswith(".woff2"):
+            name = os.path.basename(path)
+            full = os.path.join(ROOT, "public", "fonts", name)
+            if not os.path.exists(full):
+                return self._json(404, {"ok": False, "error": "not found"})
+            with open(full, "rb") as fh:
+                return self._send(200, fh.read(), "font/woff2")
         if path in STATIC_FILES:
             rel, content_type = STATIC_FILES[path]
             full = os.path.join(ROOT, rel)

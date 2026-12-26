@@ -20,7 +20,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
   font-size: 16px;
   line-height: 1.5;
   text-transform: lowercase;
