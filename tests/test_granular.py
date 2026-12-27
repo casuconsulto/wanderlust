@@ -189,3 +189,21 @@ class DayRouteTest(TzTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MobileCssContractTest(unittest.TestCase):
+    """390px contracts pinned in css: no page-wide sideways scroll,
+    tap targets >=44px, auth actions full-width."""
+
+    @classmethod
+    def setUpClass(cls):
+        root = os.path.join(os.path.dirname(__file__), "..")
+        cls.css = open(os.path.join(root, "public", "style.css")).read()
+
+    def test_contracts(self):
+        self.assertIn("@media (max-width: 520px)", self.css)
+        self.assertIn(".table-wrap { overflow-x: auto; max-width: 100%; }",
+                      self.css)
+        self.assertIn("min-height: 44px", self.css)   # tabs + date links
+        self.assertIn("min-height: 56px", self.css)   # auth actions
+        self.assertIn("box-sizing: border-box", self.css)
