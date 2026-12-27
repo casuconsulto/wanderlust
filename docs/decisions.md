@@ -10,11 +10,29 @@ scores. a goal layer can consume the same store later as a separate
 project. baking goals into the base would contaminate the record with
 judgment.
 
-## file import first, manual cadence
+## file import first, scheduled where the source allows
 
-exports you generate yourself are the ingest contract. recurring
-takeout-by-mailbox ingest is a later, separately decided step. nothing
-here reads a mailbox or holds an account credential.
+exports you generate yourself are the ingest contract: takeout zip,
+device timeline export, health xml. where health buckets are queryable
+on a schedule, an hourly sync imports them idempotently; timeline
+arrives as owner-generated exports a watcher picks up. nothing here
+holds a google credential.
+
+## hourly is the finest synced health grain
+
+synced apple health exposes metric buckets, not raw samples. hourly
+buckets are the reporting grain: day pages drill to hours, patterns
+aggregate by hour. a corrected bucket upserts by bucket identity
+instead of double-counting. partial current buckets are held back
+until closed and settled, so re-imports stay idempotent.
+
+## coordinates are never stored
+
+timeline imports keep segment mode, time, distance, and place label.
+coordinates, place ids, raw paths, and raw signals are dropped at
+parse time and asserted absent from the store. a takeout that contains
+only settings and encrypted backups errors by name and points at the
+phone export.
 
 ## python standard library only
 

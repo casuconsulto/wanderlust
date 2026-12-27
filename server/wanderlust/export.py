@@ -42,7 +42,7 @@ def _iso(ts):
 
 def export_json(db):
     samples = db.execute(
-        "SELECT kind, start_ts, end_ts, value, unit FROM samples ORDER BY start_ts"
+        "SELECT kind, start_ts, end_ts, value, unit, source FROM samples ORDER BY start_ts"
     ).fetchall()
     segments = db.execute(
         "SELECT kind, mode, start_ts, end_ts, distance_m, place_label"
@@ -59,6 +59,7 @@ def export_json(db):
                 "end": _iso(s["end_ts"]),
                 "value": s["value"],
                 "unit": s["unit"],
+                "source": s["source"],
             }
             for s in samples
         ],

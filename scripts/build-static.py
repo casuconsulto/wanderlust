@@ -18,8 +18,9 @@ sys.path.insert(0, os.path.join(ROOT, "server"))
 
 from wanderlust.db import open_db
 from wanderlust.demo import seed_demo
-from wanderlust.queries import days, journeys, patterns
-from wanderlust.render import render_days, render_import, render_patterns, render_trips
+from wanderlust.queries import day_detail, days, journeys, patterns
+from wanderlust.render import (render_day, render_days, render_import,
+                               render_patterns, render_trips)
 
 
 def standalone(body):
@@ -27,6 +28,7 @@ def standalone(body):
     no api calls. The selector script and export links are live-service
     features; the fallback keeps the read panes and the stamp."""
     body = re.sub(r'<script src="https://themes\.casuconsulto\.click[^>]*></script>\n?', "", body)
+    body = re.sub(r'href="/day/(\d{4}-\d{2}-\d{2})"', r'href="day/\1.html"', body)
     body = body.replace('href="/trips"', 'href="trips.html"')
     body = body.replace('href="/patterns"', 'href="patterns.html"')
     body = body.replace('href="/import"', 'href="import.html"')
@@ -52,6 +54,18 @@ def main():
         "patterns.html": render_patterns(patterns(db), True, stamp),
         "import.html": render_import(True, stamp),
     }
+    day_out = os.path.join(out, "day")
+    os.makedirs(day_out, exist_ok=True)
+    for row in days(db):
+        body = standalone(render_day(day_detail(db, row["date"]), True, stamp))
+        # day pages sit one level down: re-root relative refs
+        body = body.replace('href="day/', 'href="').replace(
+            'href="', 'href="../').replace('src="', 'src="../').replace(
+            'href="../day/', 'href="').replace(
+            'href="../http', 'href="http').replace('src="../http', 'src="http')
+        with open(os.path.join(day_out, row["date"] + ".html"), "w",
+                  encoding="utf-8") as fh:
+            fh.write(body)
     for name, body in pages.items():
         with open(os.path.join(out, name), "w", encoding="utf-8") as fh:
             fh.write(standalone(body))

@@ -5,7 +5,8 @@
   "docs": "docs/",
   "embed": {
     "applies_to": [
-      "wanderlust"
+      "wanderlust",
+      "wanderlust-private"
     ],
     "entry": "server/wanderlust/render.py",
     "favicon_asset": "assets/favicon.svg",
@@ -23,8 +24,8 @@
     "image_asset": "assets/og.png",
     "manifest_asset": "assets/manifest.webmanifest",
     "pwa": true,
-    "web": true,
-    "rendered_entry": "preview-dist/index.html"
+    "rendered_entry": "preview-dist/index.html",
+    "web": true
   },
   "index": "index.md",
   "interfaces": [
@@ -40,13 +41,15 @@
   "plugin": "casu-plugin.js",
   "proof": {
     "deploy_envs": [
-      "preview"
+      "preview",
+      "private"
     ],
-    "route": "driver preview deploy + token observed live + /healthz + browser check desktop/390px"
+    "route": "driver preview + private service deploy, token observed live, /healthz, unauth gate, browser check desktop; 390px phone eyeball owed"
   },
   "signature": [
     "server/app.py",
-    "wanderlust.service",
+    "deploy/box/wanderlust.service",
+    "deploy/box/wanderlust-private.service",
     ".env.example"
   ],
   "tests": "tests/",

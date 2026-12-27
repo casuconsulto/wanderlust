@@ -116,3 +116,52 @@ footer { color: var(--muted); font-size: .85rem; margin-top: 18px; }
   th, td { padding: 6px 5px; }
   .bar-row { grid-template-columns: 5ch minmax(0, 1fr) 10ch; gap: 7px; }
 }
+
+/* private-mode auth: full-width stacked large tap targets,
+   state-aware (login page vs logged-in chrome), shape + label
+   status, never color alone. */
+[hidden] { display: none !important; }
+.login-wrap { max-width: 560px; }
+main.login-main {
+  border-top: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+.auth-controls { margin: 12px 0; }
+.auth-status { font-weight: 700; min-height: 1.5em; margin: 8px 0; }
+.auth-actions {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  gap: 12px; margin: 12px 0;
+}
+.auth-actions button {
+  display: block; width: 100%; max-width: 100%;
+  min-height: 56px; padding: 14px 18px;
+  font-size: 1.05rem; font-weight: 700; text-align: left;
+  touch-action: manipulation; overflow-wrap: normal;
+}
+.auth-actions button:disabled { cursor: not-allowed; opacity: .45; }
+.auth-label { display: block; font-weight: 700; margin: 18px 0 8px; }
+#auth-passcode {
+  display: block; width: 100%; max-width: 100%;
+  min-height: 56px; padding: 14px 16px;
+  font: inherit; font-size: 1.05rem;
+  color: var(--ink); background: var(--surface-2);
+  border: 2px solid var(--line); border-radius: var(--radius);
+}
+.auth-actions button:focus-visible,
+#auth-passcode:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+
+/* day drill-down: hour bars inline in the table, date links are
+   full-height tap targets, tables never widen the page. */
+.table-wrap { overflow-x: auto; max-width: 100%; }
+td.date a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: 2px 4px; white-space: nowrap;
+}
+td.hour-bar { min-width: 64px; width: 28%; }
+td.hour-bar .bar-track { height: .9em; }
+@media (max-width: 520px) {
+  td.hour-bar { min-width: 40px; }
+  .headlines { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+}

@@ -9,17 +9,19 @@ by time window and keeps both sides of the evidence.
 
 ## layers
 
-1. **sources** — files you export yourself: apple health `export.xml`,
-   google takeout semantic location history, or wanderlust's own json.
-   manual import first; no mailbox, no account linking, no scraping.
+1. **sources** — files you export yourself: apple health `export.xml`
+   or scheduled hourly health buckets, google timeline (takeout zip,
+   semantic json, device `Timeline.json`), or wanderlust's own json.
+   no account linking, no scraping, no stored coordinates.
 2. **store** — one sqlite file, typed tables, wal mode. `samples` and
    `segments` hold raw records exactly as imported, each tagged with its
    source and import batch. `legs` and `journeys` are derived.
 3. **leg builder** — rebuilds legs and journeys from raw records after
    every import. delete the derived tables and nothing is lost.
-4. **views** — server-rendered days / trips / patterns / import panes,
-   a json api, and three export shapes. one renderer serves both the
-   live service and the static fallback snapshot.
+4. **views** — server-rendered days / day-by-hour / trips / patterns /
+   import panes, a json api, and three export shapes. one renderer
+   serves both the live service and the static fallback snapshot. a
+   private deployment gates every view behind passcode + passkey.
 
 ## legs and journeys
 

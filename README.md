@@ -43,8 +43,9 @@ WANDERLUST_DEMO=1 python3 server/app.py
 - **apple health** `export.xml` — walking quantity types (steps, distance,
   flights, walking speed, step length, asymmetry, double support, energy,
   headphone audio exposure). health app → profile → export all health data.
-- **google takeout** semantic location history json — activity segments
-  and place visits from timeline.
+- **google timeline** — takeout zip, semantic location history json, or
+  the phone's `Timeline.json` export. activity segments and place
+  visits; coordinates are never stored.
 - **wanderlust json** — this project's own export shape; re-importable.
 
 drag and drop onto the import pane, or use the cli:
@@ -53,8 +54,11 @@ drag and drop onto the import pane, or use the cli:
 PYTHONPATH=server python3 -m wanderlust.cli import export.xml timeline.json
 ```
 
-imports are idempotent. raw records are kept exactly as imported; legs
-and journeys are derived and rebuild from raw at any time.
+imports are idempotent, including overlapping monthly files and
+re-fed zips. raw records are kept as imported (timeline coordinates
+dropped at parse); legs and journeys are derived and rebuild from raw
+at any time. reporting drills down: days → one day by hour with every
+leg → patterns by hour.
 
 ## how the data flows
 
@@ -81,12 +85,14 @@ samples inside the leg, labeled as an estimate wherever it appears.
 wanderlust is instance 1 of a pattern: repo + docs + (later) a managed
 version. the managed shape is one small service behind a reverse proxy:
 
-- `deploy/box/wanderlust.service` — systemd unit template
+- `deploy/box/` — systemd unit templates (demo, and private
+  socket-activated)
 - put caddy (or any tls reverse proxy) in front of `127.0.0.1:8148`
 - keep the sqlite file outside the deployed app directory so redeploys
   never touch data
-- `WANDERLUST_DEMO=1` for a public synthetic demo; real data only on an
-  authenticated or local copy
+- `WANDERLUST_DEMO=1` for a public synthetic demo; real data only on a
+  `WANDERLUST_PRIVATE=1` copy (passcode + passkey, fails closed when
+  unconfigured) or a local one
 
 ## free / paid
 

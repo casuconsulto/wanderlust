@@ -1,0 +1,8 @@
+[Unit]
+Description=wanderlust private socket
+
+[Socket]
+ListenStream=127.0.0.1:8150
+
+[Install]
+WantedBy=sockets.target

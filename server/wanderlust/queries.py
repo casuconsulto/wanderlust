@@ -175,3 +175,44 @@ def patterns(db):
             l["distance_m"] or 0 for l in legs if l["mode"] == "walk"
         ),
     }
+
+
+def day_detail(db, date):
+    """one local day at hour grain: hourly telemetry buckets, every leg
+    that starts that day, place visits. granular reporting surface."""
+    hours = {h: {"hour": h} for h in range(24)}
+    for r in db.execute(
+        "SELECT kind, start_ts, end_ts, value FROM samples ORDER BY start_ts"
+    ).fetchall():
+        if local_day(r["start_ts"]) != date:
+            continue
+        span = r["end_ts"] - r["start_ts"]
+        if span > 3600:
+            continue  # daily aggregate is not hour-grain data
+        bucket = hours[local_hour(r["start_ts"])]
+        # narrowest record wins per kind per hour: the finest grain
+        # available is the hour's value, never a wider bucket's.
+        cur = bucket.get(r["kind"])
+        if cur is None or span <= cur[0]:
+            bucket[r["kind"]] = (span, r["value"])
+    hour_rows = []
+    for h in range(24):
+        row = {"hour": h}
+        for kind, packed in hours[h].items():
+            if kind != "hour":
+                row[kind] = round(packed[1], 2)
+        hour_rows.append(row)
+    legs = [shape_leg(l) for l in db.execute(
+        "SELECT * FROM legs ORDER BY start_ts").fetchall()
+        if local_day(l["start_ts"]) == date]
+    places = [
+        {"label": p["place_label"], "start": local_time(p["start_ts"]),
+         "end": local_time(p["end_ts"])}
+        for p in db.execute(
+            "SELECT place_label, start_ts, end_ts FROM segments"
+            " WHERE kind = 'place' ORDER BY start_ts").fetchall()
+        if local_day(p["start_ts"]) == date
+    ]
+    summary = next((d for d in days(db) if d["date"] == date), {"date": date})
+    return {"date": date, "summary": summary, "hours": hour_rows,
+            "legs": legs, "places": places}

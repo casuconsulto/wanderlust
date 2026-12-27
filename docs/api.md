@@ -7,7 +7,8 @@ tests pin them.
 
 ### `GET /healthz`
 
-`{"ok": true, "service": "wanderlust", "version": "...", "demo": false, "counts": {...}}`
+open demo: `{"ok": true, "service": "wanderlust", "version": "...", "demo": true, "counts": {...}}`.
+private mode: exactly `{"ok": true, "service": "wanderlust", "version": "...", "demo": false, "auth_configured": true}` — no counts, authenticated or not.
 
 ### `GET /api/days`
 
@@ -25,6 +26,14 @@ tests pin them.
 ```
 
 kinds absent from the day's records are absent from the object.
+each date links to its day page in the ui.
+
+### `GET /api/day/<YYYY-MM-DD>`
+
+one day at hour grain: `{"date", "summary", "hours", "legs", "places"}`.
+`hours` is 24 rows (`hour` 0–23 plus whichever kinds have hour-grain
+records that hour); daily aggregates never masquerade as hour data.
+`legs` is every leg starting that local day, same shape as journey legs.
 
 ### `GET /api/journeys?limit=60`
 
@@ -61,15 +70,23 @@ walking raw-speed quartiles.
 ### `POST /api/import?filename=<name>`
 
 body is the raw file. format is sniffed from filename and content:
-apple health xml, takeout semantic json, wanderlust json. response:
+apple health xml, google takeout zip, semantic location history json,
+device `Timeline.json` / `location-history.json`, wanderlust json.
+coordinates and place ids are never stored; only segment mode, time,
+distance, and place label persist. response:
 
 ```json
-{"ok": true, "duplicate": false, "batch_id": 3,
- "inserted": 412, "skipped": 0, "journeys": 41, "legs": 71}
+{"ok": true, "inserted": 412, "skipped": 0, "deduped": 0,
+ "journeys": 41, "legs": 71,
+ "batches": [{"file": "takeout.zip!Takeout/.../2026_DECEMBER.json",
+              "duplicate": false, "batch_id": 3,
+              "inserted": 412, "skipped": 0}]}
 ```
 
-re-importing the same file returns `"duplicate": true` and changes
-nothing. in demo mode import is refused with 403. size cap 64 MB.
+a zip imports as one batch per relevant member. re-importing the same
+file changes nothing; overlapping monthly files and legacy/device
+overlap dedupe by segment identity. in demo mode import is refused
+with 403. size cap 256 MB.
 
 ### wanderlust json shape (import and export)
 
@@ -102,6 +119,24 @@ timestamps must carry a timezone.
 
 ## auth
 
-none in this slice, by design: private use is a local or
-proxy-authenticated copy; the public demo serves synthetic data and
-refuses import. authenticated hosting arrives with the managed slice.
+two shapes. the public demo is open, synthetic, and refuses import.
+private mode (`WANDERLUST_PRIVATE=1`) gates every pane, api route,
+export, and import behind passcode + passkey; unauthenticated requests
+get a login redirect (pages) or 401 (api), and no private data is
+present in the response. auth fails closed with 503 when unconfigured.
+
+- `POST /api/auth` — passcode login. rate limited: 10 failures per
+  5 minutes per ip, then 429.
+- `POST /api/auth/passkey` — `{"action": "login-options" | "login" |
+  "register-options" | "register" | "list" | "remove"}`. login actions
+  are public; register/list/remove need a session. passkeys are
+  per-host relying party, resident key required.
+- `POST /api/auth/logout` — clears the session cookie.
+- `GET /api/auth/status` — session state; enrolled count only when
+  authenticated.
+- `GET /api/auth` — configured + enrolled-by-rp summary for health
+  probes. counts only, no credential material.
+
+session cookie: hmac-signed, 24h, `HttpOnly`, `SameSite=Strict`,
+`Secure` on https. cookie-authenticated posts must carry a same-origin
+`Origin` or `Referer`.

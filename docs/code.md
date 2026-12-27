@@ -10,12 +10,30 @@ environment:
   PORT                 listen port (default 8148)
   HOST                 listen host (default 127.0.0.1)
   WANDERLUST_DB        sqlite path (default ./wanderlust.db)
-  WANDERLUST_DEMO      "1" seeds synthetic data and disables import
+  WANDERLUST_DEMO      "1" seeds synthetic data and disables import;
+                       the public preview demo stays open, no auth
   WANDERLUST_TZ        timezone for day boundaries (default UTC)
   WANDERLUST_TOKEN_FILE  deploy token file served at /.deploy-token
 
-private use is a local/self-hosted copy: your health and timeline files
-import into your own store and never leave the box.
+private mode (WANDERLUST_PRIVATE=1) gates every pane/api/export/
+import behind passcode+passkey auth (wanderlust/auth.py, casu
+shape). it fails closed 503 when auth is unconfigured. env:
+  WANDERLUST_PASSCODE_HASH  sha256 hex of the passcode
+                            (or CASU_UI_PASSCODE_HASH)
+  WANDERLUST_SECRET         session/challenge hmac secret
+                            (or CASU_UI_SECRET)
+  WANDERLUST_AUTH_STORE     passkey credential store path (mode 600)
+  WANDERLUST_ORIGINS        comma list of allowlisted origins; the
+                            passkey rp is each origin's host
+                            (default https://wanderlust-private.casuconsulto.click)
+  WANDERLUST_IDLE_EXIT_SECONDS
+                            exit after this long with no request and
+                            none active (default 600 private, 0 =
+                            never for demo/preview/local)
+
+laziness: with systemd socket activation (LISTEN_FDS>=1) the
+listening socket is fd 3 and no port is bound here, so the service
+only runs when a request arrives and exits when idle.
 
 ## server/wanderlust/__init__.py
 
@@ -26,14 +44,62 @@ joins them into walking legs and journeys, and serves days / trips /
 patterns over a small json api and a mobile-first web ui. telemetry base
 layer only: no goals, streaks, or targets.
 
+## server/wanderlust/auth.py
+
+private-mode auth: passcode + passkey, casu shape adapted.
+
+adapted from casu kb/auth.md + scripts/preview-server.py Auth (the
+dashboard pattern), tightened for wanderlust private mode:
+
+- passcode is checked against a sha256 hex hash env
+  (WANDERLUST_PASSCODE_HASH, falling back to CASU_UI_PASSCODE_HASH);
+  it is the bootstrap + fallback forever.
+- the session secret is its own env (WANDERLUST_SECRET, falling back
+  to CASU_UI_SECRET). unlike the casu panel there is no fallback to
+  the passcode hash: private mode fails closed when any of hash,
+  secret, credential store, or origins is unconfigured.
+- session is an hmac-signed {v,exp} cookie, 24h, HttpOnly,
+  SameSite=Strict, Secure on https (the handler decides https).
+- passkey rp is the property host itself, derived server-side from
+  the allowlisted origins (WANDERLUST_ORIGINS, comma list; default
+  the private host), never from a client field. residentKey
+  required, transports internal+hybrid, enrollment session-only,
+  rp.name = host, user name/displayName oz@<host>, user handle
+  sha256('oz:'+rp)[:16], challenge hmac binds purpose+rp,
+  ES256/EdDSA/RS256 verified stdlib-only, counter regression
+  refused. one resident-credential slot per rp: enrolling one
+  surface must never overwrite another's, and the picker must only
+  offer this surface's passkey.
+- credential store is WANDERLUST_AUTH_STORE (public keys only),
+  written atomically mode 600. a corrupt store fails closed; it is
+  never treated as empty and overwritten.
+- passcode attempts rate-limited 10 fails / 5 min / ip.
+
+no secret value is ever logged or returned; missing() names env
+vars only.
+
+## server/wanderlust/boot.py
+
+Pre-paint theme boot snippet, vendored from themes.casuconsulto.click/v1.
+
+Regenerate with tools/vendor-themes.py; do not hand-edit.
+
 ## server/wanderlust/cli.py
 
 command line: import files, seed the synthetic demo, export, rebuild.
 
-python3 -m wanderlust.cli --db wanderlust.db import export.xml timeline.json
-python3 -m wanderlust.cli --db wanderlust.db seed-demo
-python3 -m wanderlust.cli --db wanderlust.db export fhir > bundle.json
-python3 -m wanderlust.cli --db wanderlust.db rebuild
+  python3 -m wanderlust.cli --db wanderlust.db import export.xml timeline.json
+  python3 -m wanderlust.cli --db wanderlust.db import takeout-20261226.zip
+  python3 -m wanderlust.cli --db wanderlust.db seed-demo
+  python3 -m wanderlust.cli --db wanderlust.db export fhir > bundle.json
+  python3 -m wanderlust.cli --db wanderlust.db rebuild
+
+import accepts .zip archives (google takeout / device timeline bundles)
+alongside plain files; each timeline member of a zip imports as its own
+batch. one line per batch on stdout: "<path>[!<member>] {json}" with
+duplicate/inserted/skipped/deduped counts, then a final "rebuild {json}"
+line. a file that fails prints "error: <path>: <reason>" to stderr, the
+remaining files still import, and the exit code is 1.
 
 ## server/wanderlust/db.py
 
@@ -66,10 +132,18 @@ export: everything out, in shapes other systems speak.
 
 ## server/wanderlust/importers.py
 
-import parsers: wanderlust json, google takeout semantic location
-history, apple health export.xml. each returns {source, samples, segments}
-with unix-second timestamps. parsers never guess: unknown shapes raise
-ValueError with the reason, and the import surface shows it.
+import parsers: wanderlust json, google timeline (legacy takeout semantic
+monthly files, modern on-device Timeline.json / iOS location-history.json,
+and takeout .zip archives holding either), apple health export.xml. each
+returns {source, samples, segments} with unix-second timestamps. parsers
+never guess: unknown shapes raise ValueError naming the shape, and the
+import surface shows it.
+
+coordinates are never carried into a segment: activity/visit payloads are
+reduced to mode/distance/label plus minimal non-coordinate raw metadata, so
+nothing coordinate-shaped can land in segments.raw_json. timelinePath
+breadcrumbs and rawSignals positions are dropped outright (they retrace the
+activity segments; counting both would double every distance).
 
 ## server/wanderlust/legs.py
 
@@ -102,3 +176,8 @@ fallback, so both surfaces show the same shape from the same data.
 panes: days / trips / patterns / import. lowercase display typography.
 mode, conflict, and estimate states carry shape + label encodings, never
 color alone.
+
+auth_state: None for the open synthetic demo / static fallback (no
+auth controls at all), "private" for a logged-in private session
+(enroll passkey + log out in the chrome, passcode field absent).
+the logged-out private surface is render_login alone.
