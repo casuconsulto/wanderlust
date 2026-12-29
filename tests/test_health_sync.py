@@ -203,6 +203,16 @@ class CliTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             sync.ssh_commands("-oProxyCommand=evil:/db", "x", "~/wanderlust")
 
+    def test_push_ssh_uses_known_hosts_beside_identity(self):
+        with tempfile.TemporaryDirectory() as td:
+            kh = os.path.join(td, "known_hosts")
+            open(kh, "w").close()
+            scp, ssh, _ = sync.ssh_commands(
+                "box:/db", "x", "~/wanderlust",
+                identity=os.path.join(td, "id.pem"))
+            self.assertIn(f"UserKnownHostsFile={kh}", scp)
+            self.assertIn(f"UserKnownHostsFile={kh}", ssh)
+
 
 if __name__ == "__main__":
     unittest.main()

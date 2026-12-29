@@ -351,7 +351,13 @@ def ssh_commands(target, text, remote_dir, identity=None):
     remote_tmp = f"/tmp/wanderlust-health-{digest}.json"
     base = ["-o", "BatchMode=yes"]
     if identity:
-        base += ["-i", os.path.expanduser(identity)]
+        identity = os.path.expanduser(identity)
+        base += ["-i", identity]
+        # agent runs as root, so ssh defaults to /root/.ssh/known_hosts;
+        # trust the known_hosts beside the identity key instead
+        known_hosts = os.path.join(os.path.dirname(identity), "known_hosts")
+        if os.path.exists(known_hosts):
+            base += ["-o", f"UserKnownHostsFile={known_hosts}"]
     scp = ["scp", *base, "{local}", f"{host}:{remote_tmp}"]
     if remote_dir == "~" or remote_dir.startswith("~/"):
         # quoted ~ would not expand on the remote shell
