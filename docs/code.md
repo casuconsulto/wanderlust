@@ -16,15 +16,15 @@ environment:
   WANDERLUST_TOKEN_FILE  deploy token file served at /.deploy-token
 
 private mode (WANDERLUST_PRIVATE=1) gates every pane/api/export/
-import behind passcode+passkey auth (wanderlust/auth.py, casu
-shape). it fails closed 503 when auth is unconfigured. env:
-  WANDERLUST_PASSCODE_HASH  sha256 hex of the passcode
-                            (or CASU_UI_PASSCODE_HASH)
-  WANDERLUST_SECRET         session/challenge hmac secret
-                            (or CASU_UI_SECRET)
-  WANDERLUST_AUTH_STORE     passkey credential store path (mode 600)
-  WANDERLUST_ORIGINS        comma list of allowlisted origins; the
-                            passkey rp is each origin's host
+import behind unified auth (wanderlust/auth.py): oidc-lite
+code+PKCE against auth.casuconsulto.click, client
+wanderlust-private, scope wanderlust:private:read. no passcode,
+no per-host passkey. fails closed 503 when unconfigured. env:
+  AUTH_CLIENT_WANDERLUST_PRIVATE_SECRET  oidc client secret
+  WANDERLUST_OIDC_SESSION_FILE  session store (default beside
+                            WANDERLUST_AUTH_STORE / WANDERLUST_DB)
+  WANDERLUST_ORIGINS        comma list of allowlisted origins for
+                            the csrf same-origin brake
                             (default https://wanderlust-private.casuconsulto.click)
   WANDERLUST_IDLE_EXIT_SECONDS
                             exit after this long with no request and
@@ -46,37 +46,22 @@ layer only: no goals, streaks, or targets.
 
 ## server/wanderlust/auth.py
 
-private-mode auth: passcode + passkey, casu shape adapted.
+private-mode auth: unified auth oidc-lite client.
 
-adapted from casu kb/auth.md + scripts/preview-server.py Auth (the
-dashboard pattern), tightened for wanderlust private mode:
+spec unified-auth slice 2: human login is authorization code +
+PKCE against auth.casuconsulto.click, client `wanderlust-private`,
+scope wanderlust:private:read. no passcode form, no per-host
+passkey ceremony (the old passkey store is retired unread).
+property session is opaque + server-side, 24h, __Host- cookie
+Secure HttpOnly SameSite=Lax; mutations need the session csrf
+token plus the same-origin brake. public/demo mode never touches
+this. private mode fails closed 503 when the client secret
+(AUTH_CLIENT_WANDERLUST_PRIVATE_SECRET) is unconfigured.
 
-- passcode is checked against a sha256 hex hash env
-  (WANDERLUST_PASSCODE_HASH, falling back to CASU_UI_PASSCODE_HASH);
-  it is the bootstrap + fallback forever.
-- the session secret is its own env (WANDERLUST_SECRET, falling back
-  to CASU_UI_SECRET). unlike the casu panel there is no fallback to
-  the passcode hash: private mode fails closed when any of hash,
-  secret, credential store, or origins is unconfigured.
-- session is an hmac-signed {v,exp} cookie, 24h, HttpOnly,
-  SameSite=Strict, Secure on https (the handler decides https).
-- passkey rp is the property host itself, derived server-side from
-  the allowlisted origins (WANDERLUST_ORIGINS, comma list; default
-  the private host), never from a client field. residentKey
-  required, transports internal+hybrid, enrollment session-only,
-  rp.name = host, user name/displayName oz@<host>, user handle
-  sha256('oz:'+rp)[:16], challenge hmac binds purpose+rp,
-  ES256/EdDSA/RS256 verified stdlib-only, counter regression
-  refused. one resident-credential slot per rp: enrolling one
-  surface must never overwrite another's, and the picker must only
-  offer this surface's passkey.
-- credential store is WANDERLUST_AUTH_STORE (public keys only),
-  written atomically mode 600. a corrupt store fails closed; it is
-  never treated as empty and overwritten.
-- passcode attempts rate-limited 10 fails / 5 min / ip.
-
-no secret value is ever logged or returned; missing() names env
-vars only.
+session store: WANDERLUST_OIDC_SESSION_FILE, else
+oidc-sessions.json beside WANDERLUST_AUTH_STORE / WANDERLUST_DB.
+origins (WANDERLUST_ORIGINS) remain the csrf same-origin
+allowlist; default is the private host.
 
 ## server/wanderlust/boot.py
 
@@ -159,6 +144,27 @@ raw speed (distance over elapsed time) is always reported when distance
 is known. moving speed is a labeled estimate from walking-speed samples
 inside the leg window, present only when that evidence exists.
 
+## server/wanderlust/oidc_auth.py
+
+unified-auth oidc-lite client (spec: unified-auth slice 2).
+
+shared-shape copy per python surface (ecosystem-forced python;
+the estate client is deploy-budget router/modules/_shared/oidc.js
+and this mirrors it): authorization code + PKCE S256 redirect to
+the IdP at auth.casuconsulto.click, opaque server-side property
+session (24h, then silent re-authorize), scope guards, csrf.
+properties never see a passcode. fail closed: unconfigured client
+secret or IdP unreachable = no new login; existing property
+sessions keep working until expiry (introspection is cached and a
+network failure never kills a live session, an active:false does).
+
+stdlib only. id_token ES256 verification is pure-python p-256
+math (no cryptography lib in these envs; wanderlust/auth.py is
+the precedent) against the IdP jwks, plus userinfo for profile.
+secret + issuer override come from the environment at call time:
+AUTH_ISSUER (tests/stub) and the per-client secret var named in
+the client registry (deploy-budget router/modules/auth/clients.js).
+
 ## server/wanderlust/queries.py
 
 read queries: days, journeys, patterns.
@@ -179,5 +185,4 @@ color alone.
 
 auth_state: None for the open synthetic demo / static fallback (no
 auth controls at all), "private" for a logged-in private session
-(enroll passkey + log out in the chrome, passcode field absent).
-the logged-out private surface is render_login alone.
+(log out only; login is unified auth at the IdP).

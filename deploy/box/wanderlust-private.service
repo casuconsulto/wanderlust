@@ -14,7 +14,7 @@ Environment=PORT=8150
 Environment=WANDERLUST_DB=/srv/projects/wanderlust-private/data/wanderlust.db
 Environment=WANDERLUST_DEMO=0
 Environment=WANDERLUST_PRIVATE=1
-Environment=WANDERLUST_AUTH_STORE=/srv/projects/wanderlust-private/data/passkeys.json
+Environment=WANDERLUST_OIDC_SESSION_FILE=/srv/projects/wanderlust-private/data/oidc-sessions.json
 Environment=WANDERLUST_TOKEN_FILE=/srv/projects/wanderlust-private/.deploy-token
 MemoryHigh=32M
 MemoryMax=64M

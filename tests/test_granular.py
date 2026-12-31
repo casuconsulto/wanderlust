@@ -131,10 +131,10 @@ class DayRouteTest(TzTestCase):
             env = {
                 "WANDERLUST_PRIVATE": "1",
                 "WANDERLUST_DB": os.path.join(tmp, "w.db"),
-                "WANDERLUST_PASSCODE_HASH": hashlib.sha256(
-                    b"test-passcode-123").hexdigest(),
-                "WANDERLUST_SECRET": "test-secret-not-real",
-                "WANDERLUST_AUTH_STORE": os.path.join(tmp, "passkeys.json"),
+                "AUTH_CLIENT_WANDERLUST_PRIVATE_SECRET":
+                    "test-client-secret",
+                "WANDERLUST_OIDC_SESSION_FILE":
+                    os.path.join(tmp, "oidc-sessions.json"),
                 "WANDERLUST_ORIGINS":
                     "https://wanderlust-private.casuconsulto.click",
                 "WANDERLUST_TZ": "America/Chicago",
@@ -144,14 +144,22 @@ class DayRouteTest(TzTestCase):
             self.assertEqual(code, 401)
             self.assertNotIn("steps", body)
 
-            req = urllib.request.Request(
-                base + "/api/auth",
-                data=json.dumps({"passcode": "test-passcode-123"}).encode(),
-                headers={"Content-Type": "application/json",
-                         "Origin":
-                             "https://wanderlust-private.casuconsulto.click"})
-            with urllib.request.urlopen(req) as r:
-                cookie = r.headers["Set-Cookie"].split(";")[0]
+            # seeded unified-auth session (real oidc flow:
+            # test_auth.py)
+            import time as _t
+            rec = {"principal_id": "principal-test-1",
+                   "username": "oz",
+                   "scopes": ["openid", "profile",
+                              "wanderlust:private:read"],
+                   "csrf": "test-csrf",
+                   "created_at": int(_t.time()),
+                   "expires_at": int(_t.time()) + 86400,
+                   "introspected_at": int(_t.time())}
+            with open(os.path.join(tmp, "oidc-sessions.json"),
+                      "w") as f:
+                json.dump({hashlib.sha256(
+                    b"test-session-token").hexdigest(): rec}, f)
+            cookie = "__Host-wanderlust_session=test-session-token"
 
             buf = io.BytesIO()
             with zipfile.ZipFile(buf, "w") as z:
@@ -173,6 +181,7 @@ class DayRouteTest(TzTestCase):
                 base + "/api/import?filename=takeout.zip",
                 data=buf.getvalue(),
                 headers={"Cookie": cookie,
+                         "x-csrf-token": "test-csrf",
                          "Origin":
                              "https://wanderlust-private.casuconsulto.click"})
             with urllib.request.urlopen(req) as r:

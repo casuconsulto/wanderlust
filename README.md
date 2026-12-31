@@ -91,8 +91,8 @@ version. the managed shape is one small service behind a reverse proxy:
 - keep the sqlite file outside the deployed app directory so redeploys
   never touch data
 - `WANDERLUST_DEMO=1` for a public synthetic demo; real data only on a
-  `WANDERLUST_PRIVATE=1` copy (passcode + passkey, fails closed when
-  unconfigured) or a local one
+  `WANDERLUST_PRIVATE=1` copy (unified auth oidc, fails closed
+  when unconfigured) or a local one
 
 ## free / paid
 

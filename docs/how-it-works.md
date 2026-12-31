@@ -21,7 +21,7 @@ by time window and keeps both sides of the evidence.
 4. **views** — server-rendered days / day-by-hour / trips / patterns /
    import panes, a json api, and three export shapes. one renderer
    serves both the live service and the static fallback snapshot. a
-   private deployment gates every view behind passcode + passkey.
+   private deployment gates every view behind unified auth (oidc).
 
 ## legs and journeys
 

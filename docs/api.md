@@ -121,22 +121,20 @@ timestamps must carry a timezone.
 
 two shapes. the public demo is open, synthetic, and refuses import.
 private mode (`WANDERLUST_PRIVATE=1`) gates every pane, api route,
-export, and import behind passcode + passkey; unauthenticated requests
-get a login redirect (pages) or 401 (api), and no private data is
-present in the response. auth fails closed with 503 when unconfigured.
+export, and import behind unified auth: oidc-lite code+PKCE against
+auth.casuconsulto.click, client `wanderlust-private`, scope
+`wanderlust:private:read`. unauthenticated requests get a login
+redirect (pages, via `/login` to the IdP) or 401 (api), and no
+private data is present in the response. auth fails closed with 503
+when `AUTH_CLIENT_WANDERLUST_PRIVATE_SECRET` is unconfigured.
 
-- `POST /api/auth` — passcode login. rate limited: 10 failures per
-  5 minutes per ip, then 429.
-- `POST /api/auth/passkey` — `{"action": "login-options" | "login" |
-  "register-options" | "register" | "list" | "remove"}`. login actions
-  are public; register/list/remove need a session. passkeys are
-  per-host relying party, resident key required.
-- `POST /api/auth/logout` — clears the session cookie.
-- `GET /api/auth/status` — session state; enrolled count only when
-  authenticated.
-- `GET /api/auth` — configured + enrolled-by-rp summary for health
-  probes. counts only, no credential material.
+- `GET /login` — 303 to the IdP authorize; `GET /auth/callback` —
+  code exchange, mints the property session.
+- `POST /api/auth/logout` — drops the session; csrf token required.
+- `GET /api/auth/status` — session state, principal, scopes, csrf.
+- `GET /api/auth` — configured summary for health probes.
 
-session cookie: hmac-signed, 24h, `HttpOnly`, `SameSite=Strict`,
-`Secure` on https. cookie-authenticated posts must carry a same-origin
-`Origin` or `Referer`.
+session cookie: opaque server-side, 24h, `__Host-` prefixed,
+`HttpOnly`, `Secure`, `SameSite=Lax`. cookie-authenticated posts
+must carry the session csrf token (`x-csrf-token`) and a
+same-origin `Origin` or `Referer`.

@@ -7,8 +7,7 @@ color alone.
 
 auth_state: None for the open synthetic demo / static fallback (no
 auth controls at all), "private" for a logged-in private session
-(enroll passkey + log out in the chrome, passcode field absent).
-the logged-out private surface is render_login alone.
+(log out only; login is unified auth at the IdP).
 """
 
 import html
@@ -108,12 +107,10 @@ def chrome(pane, demo, body, stamp=None, auth_state=None):
     stamp_html = f'<p class="stamp">{esc(stamp)}</p>' if stamp else ""
     auth_html = ""
     if auth_state == "private":
-        # logged in: enroll-this-device + log out always, passcode
-        # field absent entirely (casu auth ui shape).
+        # logged in via unified auth: log out only.
         auth_html = """<section class="auth-controls" aria-label="auth">
 <p class="auth-status" id="auth-status" role="status" aria-live="polite">● logged in</p>
 <div class="auth-actions">
-<button id="auth-passkey-enroll" type="button">◆ enroll passkey on this device</button>
 <button id="auth-logout" type="button">◆ log out</button>
 </div>
 </section>
@@ -351,36 +348,3 @@ def safe_next_path(value):
     return "/"
 
 
-def render_login(next_path="/"):
-    """the only logged-out private surface: passkey login +
-    passcode fallback, no panes, no counts, no export links."""
-    nxt = safe_next_path(next_path)
-    body = f"""<h1>log in</h1>
-<section class="auth-controls" aria-label="auth">
-<p class="auth-status" id="auth-status" role="status" aria-live="polite">▲ locked</p>
-<div class="auth-actions">
-<button id="auth-passkey-login" type="button" data-next="{esc(nxt)}">◆ unlock with passkey</button>
-</div>
-<form id="auth-passcode-form" data-next="{esc(nxt)}">
-<label class="auth-label" for="auth-passcode">passcode</label>
-<input id="auth-passcode" name="passcode" type="password"
-  autocomplete="current-password" enterkeyhint="go">
-<div class="auth-actions">
-<button id="auth-passcode-login" type="submit">◆ unlock with passcode</button>
-</div>
-</form>
-</section>"""
-    return f"""{head("login")}
-<div class="wrap login-wrap">
-<header class="top">
-  <h1><span aria-hidden="true">●─●─◆</span> wanderlust</h1>
-</header>
-<p class="tagline">walking telemetry, joined from health samples and timeline segments.</p>
-<main class="login-main">
-{body}
-</main>
-</div>
-<script src="/app.js" defer></script>
-</body>
-</html>
-"""

@@ -11,15 +11,15 @@ environment:
   WANDERLUST_TOKEN_FILE  deploy token file served at /.deploy-token
 
 private mode (WANDERLUST_PRIVATE=1) gates every pane/api/export/
-import behind passcode+passkey auth (wanderlust/auth.py, casu
-shape). it fails closed 503 when auth is unconfigured. env:
-  WANDERLUST_PASSCODE_HASH  sha256 hex of the passcode
-                            (or CASU_UI_PASSCODE_HASH)
-  WANDERLUST_SECRET         session/challenge hmac secret
-                            (or CASU_UI_SECRET)
-  WANDERLUST_AUTH_STORE     passkey credential store path (mode 600)
-  WANDERLUST_ORIGINS        comma list of allowlisted origins; the
-                            passkey rp is each origin's host
+import behind unified auth (wanderlust/auth.py): oidc-lite
+code+PKCE against auth.casuconsulto.click, client
+wanderlust-private, scope wanderlust:private:read. no passcode,
+no per-host passkey. fails closed 503 when unconfigured. env:
+  AUTH_CLIENT_WANDERLUST_PRIVATE_SECRET  oidc client secret
+  WANDERLUST_OIDC_SESSION_FILE  session store (default beside
+                            WANDERLUST_AUTH_STORE / WANDERLUST_DB)
+  WANDERLUST_ORIGINS        comma list of allowlisted origins for
+                            the csrf same-origin brake
                             (default https://wanderlust-private.casuconsulto.click)
   WANDERLUST_IDLE_EXIT_SECONDS
                             exit after this long with no request and
@@ -55,7 +55,6 @@ from wanderlust.render import (
     render_day,
     render_days,
     render_import,
-    render_login,
     render_patterns,
     render_trips,
     safe_next_path,
@@ -274,15 +273,16 @@ def make_handler(config, conn, tracker):
                     return self._deploy_token()
                 if path == "/login":
                     return self._login_page(query)
+                if path == "/auth/callback":
+                    return self._auth_callback(query)
                 if path == "/api/auth/status":
                     return self._auth_status()
                 if path == "/api/auth":
                     return self._auth_summary()
                 if self._static(path):
                     return
-            if method == "POST" and path in (
-                    "/api/auth", "/api/auth/passkey", "/api/auth/logout"):
-                return self._auth_post(path)
+            if method == "POST" and path == "/api/auth/logout":
+                return self._auth_logout()
 
             # everything below is data: panes, api, export, import.
             if config.private:
@@ -292,8 +292,11 @@ def make_handler(config, conn, tracker):
                     if path.startswith("/api/"):
                         return self._json(401, {"ok": False,
                                                 "error": "unauthorized"})
-                    return self._redirect(
-                        "/login?next=" + quote(path, safe="/"))
+                    return self._send(
+                        303, b"", "text/plain; charset=utf-8",
+                        headers=[("Location",
+                                  "/login?next="
+                                  + quote(path, safe="/"))])
             if method in ("GET", "HEAD"):
                 return self._route_get(path, query)
             if method == "POST" and path == "/api/import":
@@ -363,21 +366,51 @@ def make_handler(config, conn, tracker):
                 return self._unconfigured("/login")
             if self._authed():
                 return self._redirect(nxt)
-            return self._send(200, render_login(nxt))
+            status, headers, body = config.auth.oidc.begin_login(nxt)
+            return self._send(status, body, "text/plain; charset=utf-8",
+                              headers=headers)
+
+        def _auth_callback(self, query):
+            if not config.private:
+                return self._json(404, {"ok": False,
+                                        "error": "not found"})
+            status, headers, body, sess = \
+                config.auth.oidc.handle_callback(
+                    query, self.headers.get("cookie", ""))
+            if sess:
+                print("oidc login wanderlust-private principal=%s"
+                      % sess["principal_id"], flush=True)
+            return self._send(status, body, "text/plain; charset=utf-8",
+                              headers=headers)
+
+        def _auth_logout(self):
+            if not config.private:
+                return self._json(404, {"ok": False,
+                                        "error": "not found"})
+            if not config.auth.configured:
+                return self._json(503, {"ok": False,
+                                        "error": "auth not configured"})
+            if self._authed() and not config.auth.csrf_ok(self.headers):
+                return self._json(403, {"ok": False,
+                                        "error": "csrf required"})
+            status, headers, body = config.auth.oidc.end_session(
+                self.headers.get("cookie", ""), "/login")
+            return self._send(status, body, "text/plain; charset=utf-8",
+                              headers=headers)
 
         def _auth_status(self):
+            sess = config.auth.session(self.headers) \
+                if config.private else None
             payload = {"ok": True, "private": config.private,
                        "demo": config.demo,
                        "auth_configured": bool(
                            config.private and config.auth.configured),
-                       "authed": False}
-            if self._authed():
-                rp_id = config.auth.rp_for(
-                    origin=_origin_of(self.headers.get("Origin") or ""),
-                    host=self.headers.get("Host"))
-                payload["authed"] = True
-                payload["rp_id"] = rp_id
-                payload["enrolled"] = config.auth.enrolled_count(rp_id)
+                       "authed": bool(sess and self._authed()),
+                       "principal_id":
+                           sess["principal_id"] if sess else None,
+                       "username": sess.get("username") if sess else None,
+                       "scopes": sess.get("scopes") if sess else [],
+                       "csrf": sess.get("csrf") if sess else None}
             return self._json(200, payload)
 
         def _auth_summary(self):
@@ -391,60 +424,6 @@ def make_handler(config, conn, tracker):
                 "configured": summary["configured"],
                 "enrolled_by_rp": summary["enrolled_by_rp"],
                 "auth": summary})
-
-        def _auth_post(self, path):
-            if not config.private:
-                return self._json(404, {"ok": False, "error": "not found"})
-            if not config.auth.configured:
-                return self._json(503, {"ok": False,
-                                        "error": "auth not configured"})
-            authed = self._authed()
-            # cookie-authenticated posts must prove same-origin;
-            # login posts are checked when they carry an origin.
-            if not self._csrf_ok(require=authed):
-                return self._json(403, {"ok": False,
-                                        "error": "origin not allowed"})
-            if path == "/api/auth/logout":
-                return self._json(
-                    200, {"ok": True},
-                    headers=[("Set-Cookie",
-                              config.auth.clear_cookie(self._is_https()))])
-            try:
-                body = self._read_json()
-            except Exception as exc:
-                return self._json(400, {"ok": False, "error": str(exc)})
-            if path == "/api/auth":
-                return self._passcode_login(body)
-            return self._passkey(body, authed)
-
-        def _passcode_login(self, body):
-            ip = self.client_address[0] if self.client_address else "?"
-            if config.auth.rate_limited(ip):
-                return self._json(429, {"ok": False,
-                                        "error": "too many attempts"})
-            if not config.auth.passcode_matches(body.get("passcode")):
-                config.auth.note_fail(ip)
-                return self._json(401, {"ok": False,
-                                        "error": "unauthorized"})
-            config.auth.note_success(ip)
-            token, exp = config.auth.sign_session()
-            return self._json(
-                200, {"ok": True, "exp": exp},
-                headers=[("Set-Cookie",
-                          config.auth.cookie(token, self._is_https()))])
-
-        def _passkey(self, body, authed):
-            code, payload = config.auth.passkey_action(
-                body, authed,
-                origin=_origin_of(self.headers.get("Origin") or ""),
-                host=self.headers.get("Host"))
-            headers = []
-            if code == 200 and payload.pop("login", False):
-                token, exp = config.auth.sign_session()
-                payload["exp"] = exp
-                headers.append(("Set-Cookie",
-                                config.auth.cookie(token, self._is_https())))
-            return self._json(code, payload, headers=headers)
 
         def _route_get(self, path, query):
             auth_state = "private" if config.private else None
@@ -488,9 +467,12 @@ def make_handler(config, conn, tracker):
             return self._json(404, {"ok": False, "error": "not found"})
 
         def _import(self, query):
-            # private import is cookie-authenticated: same-origin
-            # origin/referer required, on top of the session gate
-            # already applied in _route.
+            # private import is cookie-authenticated: csrf token +
+            # same-origin origin/referer, on top of the session
+            # gate already applied in _route.
+            if config.private and not config.auth.csrf_ok(self.headers):
+                return self._json(403, {"ok": False,
+                                        "error": "csrf required"})
             if config.private and not self._csrf_ok(require=True):
                 return self._json(403, {"ok": False,
                                         "error": "origin not allowed"})
