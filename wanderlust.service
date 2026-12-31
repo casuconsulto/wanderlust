@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 WorkingDirectory=/srv/projects/wanderlust/app
-ExecStart=/usr/bin/python3 server/app.py
+ExecStart=/home/ubuntu/.bun/bin/bun server/app.js
 Restart=on-failure
 RestartSec=3
 Environment=HOST=127.0.0.1

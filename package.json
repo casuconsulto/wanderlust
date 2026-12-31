@@ -9,17 +9,19 @@
     },
     "description": "a self-hostable walking-telemetry log: health samples and timeline segments joined into legs and journeys",
     "engines": {
-        "python": ">=3.10"
+        "bun": ">=1.0"
     },
     "license": "WTFPL",
     "name": "wanderlust",
     "scripts": {
         "assets": "python3 tools/make-assets.py",
-        "demo": "WANDERLUST_DEMO=1 python3 server/app.py",
-        "docgen": "python3 scripts/docgen.py",
-        "start": "python3 server/app.py",
-        "static": "python3 scripts/build-static.py",
-        "test": "python3 -m unittest discover tests"
+        "cli": "bun server/wanderlust/cli.js",
+        "demo": "WANDERLUST_DEMO=1 bun server/app.js",
+        "docgen": "bun scripts/docgen.js",
+        "start": "bun server/app.js",
+        "static": "bun scripts/build-static.js",
+        "test": "bun test tests/",
+        "test:python": "python3 -m unittest discover tests"
     },
     "version": "0.1.0"
 }

@@ -8,7 +8,7 @@
       "wanderlust",
       "wanderlust-private"
     ],
-    "entry": "server/wanderlust/render.py",
+    "entry": "server/wanderlust/render.js",
     "favicon_asset": "assets/favicon.svg",
     "identity": {
       "canonical_url": "https://wanderlust.casuconsulto.click/",
@@ -47,7 +47,7 @@
     "route": "driver preview + private service deploy, token observed live, /healthz, unauth gate, browser check desktop; 390px phone eyeball owed"
   },
   "signature": [
-    "server/app.py",
+    "server/app.js",
     "deploy/box/wanderlust.service",
     "deploy/box/wanderlust-private.service",
     ".env.example"

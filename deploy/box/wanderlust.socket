@@ -1,0 +1,8 @@
+[Unit]
+Description=wanderlust preview socket activation (idle exit 10m)
+
+[Socket]
+ListenStream=127.0.0.1:8148
+
+[Install]
+WantedBy=sockets.target

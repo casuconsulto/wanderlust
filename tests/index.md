@@ -1,4 +1,6 @@
 # tests
 
-- test_core.py: importers, leg building, conflicts, demo seed, exports.
-  run `python3 -m unittest discover tests`, read counts.
+- core.test.js / importers.test.js / auth.test.js / surface.test.js:
+  bun suites. run `bun test tests/`, read counts.
+- test_*.py: python unittest for the rollback implementation.
+  run `python3 -m unittest discover tests`.

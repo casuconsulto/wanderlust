@@ -6,13 +6,13 @@ and journeys, and shows days, trips, and patterns. no goals, no streaks,
 no targets — a telemetry base layer you learn your patterns from.
 
 your health and location data is the most sensitive combination a phone
-produces, so wanderlust is built to run on your own box: one python
+produces, so wanderlust is built to run on your own box: one bun
 process, one sqlite file, no accounts, no telemetry phoning home. the
 public demo runs on synthetic data for a person who does not exist.
 
 ## what you need
 
-- python 3.10 or newer (standard library only — nothing to install)
+- bun 1.0 or newer (standard library only — nothing to install)
 - a health export and/or a timeline export (formats below)
 
 ## run it
@@ -20,7 +20,7 @@ public demo runs on synthetic data for a person who does not exist.
 ```sh
 git clone https://github.com/casuconsulto/wanderlust
 cd wanderlust
-python3 server/app.py
+bun server/app.js
 # open http://127.0.0.1:8148 and drop your files on the import pane
 ```
 
@@ -29,13 +29,13 @@ that is the whole setup. the store is `wanderlust.db` beside the code
 day boundaries land where your days do:
 
 ```sh
-WANDERLUST_TZ=America/Chicago python3 server/app.py
+WANDERLUST_TZ=America/Chicago bun server/app.js
 ```
 
 try it with synthetic data first, no files needed:
 
 ```sh
-WANDERLUST_DEMO=1 python3 server/app.py
+WANDERLUST_DEMO=1 bun server/app.js
 ```
 
 ## import formats
@@ -51,7 +51,7 @@ WANDERLUST_DEMO=1 python3 server/app.py
 drag and drop onto the import pane, or use the cli:
 
 ```sh
-PYTHONPATH=server python3 -m wanderlust.cli import export.xml timeline.json
+bun server/wanderlust/cli.js import export.xml timeline.json
 ```
 
 imports are idempotent, including overlapping monthly files and
@@ -85,8 +85,8 @@ samples inside the leg, labeled as an estimate wherever it appears.
 wanderlust is instance 1 of a pattern: repo + docs + (later) a managed
 version. the managed shape is one small service behind a reverse proxy:
 
-- `deploy/box/` — systemd unit templates (demo, and private
-  socket-activated)
+- `deploy/box/` — systemd unit templates (demo preview and private,
+  both socket-activated on-demand)
 - put caddy (or any tls reverse proxy) in front of `127.0.0.1:8148`
 - keep the sqlite file outside the deployed app directory so redeploys
   never touch data

@@ -34,18 +34,20 @@ parse time and asserted absent from the store. a takeout that contains
 only settings and encrypted backups errors by name and points at the
 phone export.
 
-## python standard library only
+## javascript (bun) standard library only
 
-the preview box runs node 18 (no sqlite in stdlib) and python 3.12
-(sqlite built in). zero-dependency python also makes the self-host story
-one command on any machine. the cost — no framework conveniences — is
-small at this size and keeps the template copyable.
+supersedes "python standard library only" (oz 2026-12-31, estate-wide
+python->js port): bun ships sqlite in stdlib, so the zero-dependency
+one-command self-host story survives the move. the python original
+stays in tree as rollback against the same store and session file.
+demo seeding replicates python's `random.Random(343)` exactly, so the
+synthetic dataset is byte-identical across implementations.
 
 ## leg is the atomic unit
 
 door-to-door "trips" hide the walk inside the bus ride. legs preserve
 mode boundaries; journeys recover the door-to-door story by chaining.
-gap thresholds (30 min, 45 min place) are constants in `legs.py`, tuned
+gap thresholds (30 min, 45 min place) are constants in `legs.js`, tuned
 against real data once private use starts.
 
 ## timeline mode primary, conflicts preserved

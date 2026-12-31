@@ -5,7 +5,7 @@ Requires=wanderlust-private.socket
 
 [Service]
 WorkingDirectory=/srv/projects/wanderlust-private/app
-ExecStart=/usr/bin/python3 server/app.py
+ExecStart=/home/ubuntu/.bun/bin/bun server/app.js
 Restart=on-failure
 RestartSec=3
 EnvironmentFile=/srv/projects/wanderlust-private/.env
@@ -16,8 +16,8 @@ Environment=WANDERLUST_DEMO=0
 Environment=WANDERLUST_PRIVATE=1
 Environment=WANDERLUST_OIDC_SESSION_FILE=/srv/projects/wanderlust-private/data/oidc-sessions.json
 Environment=WANDERLUST_TOKEN_FILE=/srv/projects/wanderlust-private/.deploy-token
-MemoryHigh=32M
-MemoryMax=64M
+MemoryHigh=64M
+MemoryMax=128M
 
 [Install]
 WantedBy=multi-user.target

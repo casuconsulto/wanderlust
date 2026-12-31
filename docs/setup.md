@@ -4,17 +4,18 @@ zero to running, no prior knowledge assumed.
 
 ## requirements
 
-- python 3.10 or newer. check with `python3 --version`.
-- nothing else. wanderlust uses only the python standard library:
-  `sqlite3` for the store, `http.server` for the service. there is no
-  install step and no dependency tree to audit.
+- bun 1.0 or newer. check with `bun --version`.
+- nothing else. wanderlust uses only the bun/node standard library:
+  `bun:sqlite` for the store, `node:http` for the service. there is no
+  install step and no dependency tree to audit. (the python original
+  stays in tree as rollback: `bun server/app.js`.)
 
 ## run locally
 
 ```sh
 git clone https://github.com/casuconsulto/wanderlust
 cd wanderlust
-python3 server/app.py
+bun server/app.js
 ```
 
 open `http://127.0.0.1:8148`. you get four panes: days (each date opens
@@ -32,17 +33,14 @@ all configuration is environment variables; there is no config file.
 | `WANDERLUST_DB` | `./wanderlust.db` | sqlite store path |
 | `WANDERLUST_TZ` | `UTC` | timezone for day boundaries, e.g. `America/Chicago` |
 | `WANDERLUST_DEMO` | unset | `1` seeds synthetic data and disables import |
-| `WANDERLUST_PRIVATE` | unset | `1` gates everything behind passcode + passkey |
-| `WANDERLUST_PASSCODE_HASH` | unset | sha256 hex of the passcode (or `CASU_UI_PASSCODE_HASH`) |
-| `WANDERLUST_SECRET` | unset | session/challenge hmac secret (or `CASU_UI_SECRET`) |
-| `WANDERLUST_AUTH_STORE` | unset | passkey credential store path, mode 600 |
-| `WANDERLUST_ORIGINS` | private host | comma list of allowlisted origins; passkey rp is each origin's host |
+| `WANDERLUST_PRIVATE` | unset | `1` gates everything behind unified auth oidc |
+| `AUTH_CLIENT_WANDERLUST_PRIVATE_SECRET` | unset | oidc client secret for client `wanderlust-private` |
+| `WANDERLUST_OIDC_SESSION_FILE` | beside db | server-side session store, mode 600 |
+| `WANDERLUST_ORIGINS` | private host | comma list of allowlisted origins for the csrf brake |
 | `WANDERLUST_IDLE_EXIT_SECONDS` | `600` private, `0` else | exit after this long idle (socket activation) |
 
-private mode fails closed: if any of passcode hash, secret, auth store,
-or origins is missing or invalid, panes and api answer 503 and no data
-is served. generate the passcode hash with
-`printf %s 'your passcode' | sha256sum`.
+private mode fails closed: if the oidc client secret or origins are
+missing or invalid, panes and api answer 503 and no data is served.
 
 ## get your data in
 
@@ -63,8 +61,8 @@ legs; place visits become stops. coordinates are never stored.
 ### cli instead of the browser
 
 ```sh
-PYTHONPATH=server python3 -m wanderlust.cli --db wanderlust.db import export.xml takeout.zip Timeline.json
-PYTHONPATH=server python3 -m wanderlust.cli --db wanderlust.db counts
+bun server/wanderlust/cli.js --db wanderlust.db import export.xml takeout.zip Timeline.json
+bun server/wanderlust/cli.js --db wanderlust.db counts
 ```
 
 re-feeding the same zip or overlapping monthly files is safe; imports
@@ -74,9 +72,11 @@ queryable on a schedule.
 
 ## run it as a service
 
-`deploy/box/` holds systemd templates: `wanderlust.service` (synthetic
-demo) and `wanderlust-private.service` + `.socket` (authenticated,
-socket-activated, exits when idle). copy the repo to your box, adjust
+`deploy/box/` holds systemd templates: `wanderlust.service` +
+`.socket` (synthetic demo preview) and `wanderlust-private.service` +
+`.socket` (authenticated) — both socket-activated on-demand tenants
+that exit when idle; a resident deployment just enables the service
+without its socket and leaves idle-exit at 0. copy the repo to your box, adjust
 paths and user, keep `WANDERLUST_DB` and `WANDERLUST_AUTH_STORE` outside
 the app directory in a mode-700 data dir, put secrets in a mode-600
 environment file, and put a tls reverse proxy (caddy is two lines) in
@@ -87,7 +87,7 @@ front of `127.0.0.1:8148`.
 - the public demo deployment runs `WANDERLUST_DEMO=1`: synthetic data,
   import refused. real data never goes on a public surface.
 - a private copy binds localhost by default. to expose it, run
-  `WANDERLUST_PRIVATE=1` with passcode + passkey configured; everything
+  `WANDERLUST_PRIVATE=1` with unified auth configured; everything
   but the login page, minimal health, and login assets requires a
   session.
 - exports are complete and re-importable; leaving is a file copy.
